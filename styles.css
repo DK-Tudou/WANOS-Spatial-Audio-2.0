@@ -21,9 +21,13 @@
   --ink-4: rgba(173, 198, 183, .34);
   --line: rgba(171, 219, 186, .14);
   --line-strong: rgba(171, 229, 190, .28);
-  --green: #80f397;
-  --green-bright: #b5ffc4;
-  --green-deep: #4fc571;
+  --palette-green: #69c985;
+  --palette-cyan: #55d8f2;
+  --palette-purple: #b487ff;
+  --palette-red: #ff4d64;
+  --green: var(--palette-green);
+  --green-bright: color-mix(in srgb, var(--palette-green) 62%, white);
+  --green-deep: color-mix(in srgb, var(--palette-green) 72%, black);
   --yellow: #d8ef93;
   --blue: #71dce6;
   --danger: #ff6b73;
@@ -1414,10 +1418,17 @@ body[data-mode="host"] .theme-menu .space-bar { display: block; }
 .top-menu .icon-btn[aria-expanded="true"] { border-color: transparent; background: rgba(28, 52, 36, .48); }
 
 /* Theme palettes: keep the same dark product language while changing the signal hue. */
-body[data-theme="green"] { --theme-accent: #80f397; --theme-bright: #b5ffc4; }
-body[data-theme="cyan"] { --theme-accent: #55d8f2; --theme-bright: #a5efff; --green: #55d8f2; --green-bright: #a5efff; --green-deep: #2c9cb8; }
-body[data-theme="purple"] { --theme-accent: #b487ff; --theme-bright: #dfc8ff; --green: #b487ff; --green-bright: #dfc8ff; --green-deep: #8056c8; }
-body[data-theme="red"] { --theme-accent: #ff4d64; --theme-bright: #ffb3bd; --green: #ff4d64; --green-bright: #ffb3bd; --green-deep: #b83249; }
+body {
+  --theme-accent: var(--palette-green);
+  --theme-bright: color-mix(in srgb, var(--theme-accent) 62%, white);
+  --green: var(--theme-accent);
+  --green-bright: var(--theme-bright);
+  --green-deep: color-mix(in srgb, var(--theme-accent) 72%, black);
+}
+body[data-theme="green"] { --theme-accent: var(--palette-green); }
+body[data-theme="cyan"] { --theme-accent: var(--palette-cyan); }
+body[data-theme="purple"] { --theme-accent: var(--palette-purple); }
+body[data-theme="red"] { --theme-accent: var(--palette-red); }
 /* Recolor the complete background layer so the sky, glows, geometry and canvas agree. */
 .space { transition: filter .38s ease; }
 body[data-theme="cyan"] .space { filter: grayscale(.35) sepia(.18) saturate(1.45) hue-rotate(70deg); }
@@ -1427,10 +1438,10 @@ body[data-theme="red"] .space { filter: hue-rotate(-130deg) saturate(1.4); }
 .theme-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 11px 3px 9px; }
 .theme-choice { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 4px 2px 5px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: rgba(204, 220, 208, .62); font-size: 11px; cursor: pointer; transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
 .theme-choice i { width: 17px; height: 17px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 50%; box-shadow: inset 0 1px 2px rgba(0,0,0,.38), 0 0 12px currentColor; }
-.theme-choice[data-theme="green"] i { color: #80f397; background: linear-gradient(145deg, #c3ffd0, #4fc571); }
-.theme-choice[data-theme="cyan"] i { color: #55d8f2; background: linear-gradient(145deg, #b7f4ff, #319fc1); }
-.theme-choice[data-theme="purple"] i { color: #b487ff; background: linear-gradient(145deg, #e4d0ff, #8259d0); }
-.theme-choice[data-theme="red"] i { color: #ff4d64; background: linear-gradient(145deg, #ffc7ce, #d92d4a); }
+.theme-choice[data-theme="green"] i { color: var(--palette-green); background: linear-gradient(145deg, color-mix(in srgb, var(--palette-green) 45%, white), #4fc571); }
+.theme-choice[data-theme="cyan"] i { color: var(--palette-cyan); background: linear-gradient(145deg, color-mix(in srgb, var(--palette-cyan) 45%, white), #319fc1); }
+.theme-choice[data-theme="purple"] i { color: var(--palette-purple); background: linear-gradient(145deg, color-mix(in srgb, var(--palette-purple) 45%, white), #8259d0); }
+.theme-choice[data-theme="red"] i { color: var(--palette-red); background: linear-gradient(145deg, color-mix(in srgb, var(--palette-red) 45%, white), #d92d4a); }
 .theme-choice:hover { color: #eef7ef; background: rgba(255,255,255,.035); }
 .theme-choice.is-active { color: var(--theme-bright); border-color: color-mix(in srgb, var(--theme-accent) 32%, transparent); background: color-mix(in srgb, var(--theme-accent) 9%, transparent); }
 .theme-menu { width: 276px; }
@@ -1747,7 +1758,6 @@ body[data-module-open="true"] .hero__copy { transform: none; }
   --line: rgba(162, 176, 192, .13);
   --line-strong: rgba(177, 191, 207, .24);
 }
-body[data-theme="green"] { --theme-accent: #69c985; --theme-bright: #a4e6b5; --green: #69c985; --green-bright: #a4e6b5; --green-deep: #448f5d; }
 .space__sky {
   background:
     radial-gradient(ellipse 52% 48% at 52% 55%, rgba(74, 132, 91, .16) 0%, rgba(27, 61, 40, .08) 45%, transparent 74%),
@@ -2141,6 +2151,9 @@ body[data-module-open="true"][data-mode="host"][data-module="channel"] .module-p
 .spatial-map.is-interacting { cursor: grabbing; }
 .spatial-map::after { position: absolute; right: 3%; bottom: 0; left: 3%; height: 23%; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--theme-accent) 7%, transparent), transparent 70%); content: ""; pointer-events: none; }
 .spatial-map__scene { position: absolute; z-index: 1; inset: 0; transform: rotate(var(--rotation, 0deg)); transform-origin: 50% 50%; transform-style: preserve-3d; transition: transform 40ms linear; }
+.spatial-map__scene [data-spatial-speaker] { transition: left 180ms cubic-bezier(.22,.8,.24,1), top 180ms cubic-bezier(.22,.8,.24,1); }
+.spatial-map.is-interacting [data-spatial-speaker] { transition: none; }
+@media (prefers-reduced-motion: reduce) { .spatial-map__scene, .spatial-map__scene [data-spatial-speaker] { transition: none; } }
 .spatial-map__scene::after { position: absolute; right: 6%; bottom: -2%; left: 6%; height: 32%; background: radial-gradient(circle, color-mix(in srgb, var(--theme-accent) 30%, transparent) .8px, transparent 1.4px) 0 0 / 10px 8px, radial-gradient(ellipse, color-mix(in srgb, var(--theme-accent) 7%, transparent), transparent 72%); content: ""; opacity: .46; transform: rotateX(62deg); transform-origin: 50% 0; mask-image: radial-gradient(ellipse, #000 22%, transparent 76%); pointer-events: none; }
 .spatial-map__dome { position: absolute; top: 8%; bottom: 9%; left: 20%; width: 60%; border: 1px solid color-mix(in srgb, var(--theme-accent) 18%, rgba(159,174,189,.08)); border-radius: 50%; box-shadow: inset 0 0 32px color-mix(in srgb, var(--theme-accent) 5%, transparent); }
 .spatial-map__ring { position: absolute; top: 50%; left: 50%; border: 1px solid color-mix(in srgb, var(--theme-accent) 23%, rgba(159,174,189,.08)); border-radius: 50%; transform: translate(-50%,-50%); }

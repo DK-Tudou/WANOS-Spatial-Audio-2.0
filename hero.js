@@ -20,14 +20,13 @@
   var linkIcon = document.getElementById("linkIcon");
 
   var deviceSpecs = {
-    airpods: { name: "Apple AirPods Max", alt: "Apple AirPods Max 头戴式耳机", fallback: "assets/device-airpods-max.png", link: "蓝牙", linkIcon: "i-bluetooth" },
-    x7: { name: "X7 Elite", alt: "Redgear Comet 7.1 RGB 电竞耳机", fallback: "assets/device-x7-g2.png", link: "2.4 GHz", linkIcon: "i-wifi" },
-    soundpro: { name: "Sound PRO", alt: "AirPods Pro 与 MagSafe 充电盒", fallback: "assets/device-soundpro-probuds.png", link: "蓝牙", linkIcon: "i-bluetooth" },
+    x7: { name: "HP RGB 耳机", alt: "HP RGB 耳机", fallback: "assets/device-x7-g2.png", link: "2.4 GHz", linkIcon: "i-wifi" },
+    soundpro: { name: "AirPods Pro", alt: "AirPods Pro 与 MagSafe 充电盒", fallback: "assets/device-soundpro-probuds.png", link: "蓝牙", linkIcon: "i-bluetooth" },
     bose: { name: "Bose QC35", alt: "Bose QuietComfort 35 无线降噪耳机", fallback: "assets/device-x7-g2.png", link: "蓝牙", linkIcon: "i-bluetooth" },
-    i3: { name: "i3 PRO", alt: "Razer Nommo 桌面音箱", fallback: "assets/device-i3-speaker.png", link: "USB", linkIcon: "i-usb" }
+    i3: { name: "罗技音箱", alt: "罗技桌面音箱", fallback: "assets/device-i3-speaker.png", link: "USB", linkIcon: "i-usb" }
   };
   var deviceButtons = Array.prototype.slice.call(document.querySelectorAll(".device[data-device]"));
-  var activeDevice = "airpods";
+  var activeDevice = "bose";
   var setModelForDevice = null;
 
   function selectDeviceUI(id) {
@@ -50,7 +49,9 @@
       if (heroImage.getAttribute("src") !== spec.fallback) heroImage.src = spec.fallback;
     }
     if (canvas) canvas.setAttribute("aria-label", spec.name + " 三维模型，按住鼠标或触控拖动可旋转");
+    document.body.dataset.deviceRgb = String(id === "bose" || id === "x7");
     if (setModelForDevice) setModelForDevice(id);
+    window.dispatchEvent(new Event("wanos-device-change"));
   }
 
   deviceButtons.forEach(function (btn) {
@@ -126,24 +127,22 @@
   scene.add(bounce);
 
   var activeLightTheme = "";
-  var themeLightColors = {
-    green: "#80f397",
-    cyan: "#55d8f2",
-    purple: "#b487ff",
-    red: "#ff4d64"
-  };
   var neutralRim = new THREE.Color("#d5e1ee");
   var neutralCoolRim = new THREE.Color("#c3d1ea");
 
   function syncThemeLighting() {
     var theme = document.body.getAttribute("data-theme") || "green";
-    if (theme === activeLightTheme) return;
-    var accent = themeLightColors[theme] || themeLightColors.green;
-    var tint = new THREE.Color(accent);
+    var settingsOpen = document.body.dataset.moduleOpen === "true";
+    var lightingKey = theme + ":" + settingsOpen;
+    if (lightingKey === activeLightTheme) return;
+    // Read the same palette used by the interface when the theme changes.
+    var accent = getComputedStyle(document.body).getPropertyValue("--theme-accent").trim();
+    var tint = new THREE.Color(accent || "#69c985");
     bounce.color.copy(tint);
-    rim.color.copy(tint).lerp(neutralRim, 0.58);
-    coolRim.color.copy(tint).lerp(neutralCoolRim, 0.72);
-    activeLightTheme = theme;
+    if (settingsOpen) bounce.color.lerp(neutralRim, 0.82);
+    rim.color.copy(tint).lerp(neutralRim, settingsOpen ? 0.88 : 0.58);
+    coolRim.color.copy(tint).lerp(neutralCoolRim, settingsOpen ? 0.94 : 0.72);
+    activeLightTheme = lightingKey;
   }
 
   var pivot = new THREE.Group();
@@ -153,7 +152,6 @@
   var model = null;
   var modelLoaded = false;
   var models = {};
-  var x7ModelRequested = false;
   var dragging = false;
   var interacted = false;
   var lastX = 0;
@@ -167,15 +165,21 @@
   var viewTargetPitch = pitch;
   var viewAnimating = false;
   var hostMix = 0;
-  function setSettingsScale(open) {
-    pivot.scale.setScalar(open ? 0.72 : 1);
-    if (modelLoaded) renderer.render(scene, camera);
+  var settingsScaleTarget = 1;
+  var previousModule = "";
+  var audioPose = { yaw:-0.26, pitch:0.045 };
+  function isAudioModule(name) {
+    return name === "audio" || name === "host-audio";
   }
   window.addEventListener("wanos-module-open-change", function (event) {
     var detail = event.detail || {};
-    setSettingsScale(Boolean(detail.open));
-    viewTargetYaw = detail.open && detail.module === "lighting" ? 0.72 : -0.26;
-    viewTargetPitch = 0.045;
+    var nextModule = detail.open ? detail.module : "";
+    if (nextModule === previousModule) return;
+    if (isAudioModule(previousModule)) audioPose = { yaw:yaw, pitch:pitch };
+    settingsScaleTarget = nextModule === "lighting" ? 0.77 : detail.open ? 0.72 : 1;
+    viewTargetYaw = nextModule === "lighting" ? 0.72 : isAudioModule(nextModule) ? audioPose.yaw : -0.26;
+    viewTargetPitch = isAudioModule(nextModule) ? audioPose.pitch : 0.045;
+    previousModule = nextModule;
     viewAnimating = true;
     interacted = true;
     velYaw = 0;
@@ -197,6 +201,37 @@
     var bytes = new Uint8Array(len);
     for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
     return bytes.buffer;
+  }
+
+  // Frame the visible silhouette from the same angle used when a device opens.
+  function fitDevicePreview(group) {
+    group.updateMatrixWorld(true);
+    var viewRotation = new THREE.Matrix4().makeRotationFromEuler(
+      new THREE.Euler(0.045, -0.26, 0, "YXZ")
+    );
+    var point = new THREE.Vector3();
+    var silhouette = new THREE.Box3();
+    group.traverse(function (node) {
+      if (!node.isMesh || !node.visible) return;
+      var positions = node.geometry.getAttribute("position");
+      if (!positions) return;
+      for (var i = 0; i < positions.count; i++) {
+        point.fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld).applyMatrix4(viewRotation);
+        silhouette.expandByPoint(point);
+      }
+    });
+    if (silhouette.isEmpty()) return group;
+    var span = silhouette.getSize(new THREE.Vector3());
+    var center = silhouette.getCenter(new THREE.Vector3());
+    var correction = 2.42 / Math.max(span.x, span.y);
+    // Center the projected face while retaining the model's rotation pivot.
+    center.z = 0;
+    center.applyMatrix4(viewRotation.invert());
+    var framing = new THREE.Group();
+    group.position.sub(center);
+    framing.add(group);
+    framing.scale.setScalar(correction);
+    return framing;
   }
 
   function prepareGroup(root, tint, fit) {
@@ -274,99 +309,80 @@
 
   var loader = new THREE.GLTFLoader();
 
-  function loadModel() {
-    loadPublishedModel("assets/airpods-max.glb", function(gltf) {
-      models.airpods = prepareGroup(gltf.scene, false, 1.12);
-      if (activeDevice === "airpods") mountModel("airpods");
-    }, undefined, fallBack);
+  var modelFiles = {
+    bose: "bose_qc35_wireless_headphone_high_poly.glb",
+    x7: "headphones_hp.glb",
+    soundpro: "airpods_pro_with_magsafe_charging_case_ios15.glb",
+    i3: "logitech_speaker.glb"
+  };
+  var modelPartCounts = { bose:5, x7:3, i3:4 };
+  function loadDeviceAsset(id, onLoad, onError) {
+    var url = "assets/" + modelFiles[id];
+    var count = modelPartCounts[id];
+    if (!count) return loader.load(url, onLoad, undefined, onError);
+    Promise.all(Array.from({ length:count }, function (_, index) {
+      return fetch(url + ".part" + index).then(function (response) {
+        if (!response.ok) throw new Error("Device model part could not load: " + response.status);
+        return response.arrayBuffer();
+      });
+    })).then(function (parts) {
+      return new Blob(parts).arrayBuffer();
+    }).then(function (buffer) {
+      loader.parse(buffer, "assets/", onLoad, onError);
+    }).catch(onError);
   }
+  var requestedModels = new Set();
+  var rgbMaterials = new Set();
+  var rgbColor = new THREE.Color();
+  // The QC35 model has no emissive material, so preview RGB as a colored rim light.
+  var bosePreviewLight = new THREE.DirectionalLight(0xffffff, 0);
+  bosePreviewLight.position.set(-2, 1, 2.5);
+  scene.add(bosePreviewLight);
+  var rgbInput = document.getElementById("lightingColorInput");
+  var rgbPower = document.querySelector(".lighting-power");
+  var rgbBrightness = document.querySelector(".console-brightness input");
+  var rgbPreview = document.getElementById("settingsDeviceSlot");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  function loadI3Model() {
-    loadPublishedModel("assets/razer-nommo-speakers.glb", function (gltf) {
-      try {
-        // Turn both speaker fronts toward the camera while keeping the asset's Y-up orientation.
-        var oriented = new THREE.Group();
-        oriented.rotation.y = Math.PI / 2;
-        oriented.add(gltf.scene);
-        gltf.scene.traverse(function (node) {
-          if (!node.isMesh) return;
-          var materials = Array.isArray(node.material) ? node.material : [node.material];
-          materials.forEach(function (mat) {
-            if (!mat || mat.map || !mat.color) return;
-            if (mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08) {
-              mat.color.set(0x30343c);
-              mat.metalness = 0.48;
-              mat.roughness = 0.34;
-              mat.needsUpdate = true;
-            }
-          });
-        });
-        models.i3 = prepareGroup(oriented, false, 1.12);
-        if (activeDevice === "i3") mountModel("i3");
-      } catch (err) { /* keep the procedural speaker fallback */ }
-    }, undefined, function () { /* keep the procedural speaker fallback */ });
-  }
-
-  var publishedParts = {"assets/redgear-comet-7-1.glb": ["assets/redgear-comet-7-1.glb.part0", "assets/redgear-comet-7-1.glb.part1", "assets/redgear-comet-7-1.glb.part2", "assets/redgear-comet-7-1.glb.part3", "assets/redgear-comet-7-1.glb.part4", "assets/redgear-comet-7-1.glb.part5"], "assets/airpods-max.glb": ["assets/airpods-max.glb.part0", "assets/airpods-max.glb.part1"]};
-  function loadPublishedModel(url, onLoad, onProgress, onError) {
-    if (!publishedParts[url]) return loader.load(url,onLoad,onProgress,onError);
-    Promise.all(publishedParts[url].map(function(part){return fetch(part).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})})).then(function(parts){return new Blob(parts).arrayBuffer()}).then(function(data){loader.parse(data,'assets/',onLoad,onError)}).catch(function(error){if(onError)onError(error)});
-  }
-  function loadBoseModel() {
-    loadPublishedModel("assets/bose-qc35-wireless.glb", function (gltf) {
-      try {
-        models.bose = prepareGroup(gltf.scene, false, 1.12);
-        if (activeDevice === "bose") mountModel("bose");
-      } catch (err) { /* keep the headset fallback image */ }
-    }, undefined, function () { /* keep the headset fallback image */ });
-  }
-
-  function loadSoundProModel() {
-    loadPublishedModel("assets/airpods-pro-magsafe.glb", function (gltf) {
-      try {
-        models.soundpro = prepareGroup(gltf.scene, false, 1.02);
-        if (activeDevice === "soundpro") mountModel("soundpro");
-      } catch (err) { /* keep the procedural earbuds and case fallback */ }
-    }, undefined, function () { /* keep the procedural earbuds and case fallback */ });
-  }
-
-  function loadX7Model() {
-    if (x7ModelRequested) return;
-    x7ModelRequested = true;
-    loadPublishedModel("assets/redgear-comet-7-1.glb", function (gltf) {
-      try {
-        var oriented = new THREE.Group();
-        oriented.rotation.y = Math.PI / 2;
-        oriented.add(gltf.scene);
-        gltf.scene.traverse(function (node) {
-          if (!node.isMesh) return;
-          var materials = Array.isArray(node.material) ? node.material : [node.material];
-          materials.forEach(function (mat) {
-            if (!mat || mat.map || !mat.color) return;
-            if (mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08) {
-              mat.color.set(0x292d35);
-              mat.metalness = Math.min(mat.metalness || 0, 0.48);
-              mat.roughness = Math.max(mat.roughness || 0.3, 0.34);
-              mat.needsUpdate = true;
-            }
-          });
-        });
-        models.x7 = prepareGroup(oriented, false, 1.25);
-        if (activeDevice === "x7") mountModel("x7");
-      } catch (err) { /* keep the procedural headset fallback */ }
-    }, undefined, function () { /* keep the procedural headset fallback */ });
+  function updateDeviceRgb(time) {
+    bosePreviewLight.intensity = 0;
+    if (activeDevice !== "bose" && activeDevice !== "x7") return;
+    rgbColor.set(rgbInput.value);
+    var intensity = rgbPower.getAttribute("aria-checked") === "true" ? Number(rgbBrightness.value) / 100 : 0;
+    if (rgbPreview.dataset.lightEffect === "breath" && !reduceMotion.matches) {
+      intensity *= 0.25 + 0.75 * (1 - Math.cos(time * Math.PI / 2000)) / 2;
+    }
+    if (activeDevice === "bose") {
+      bosePreviewLight.color.copy(rgbColor);
+      bosePreviewLight.intensity = intensity * 1.5;
+      return;
+    }
+    rgbMaterials.forEach(function (material) {
+      material.emissive.copy(rgbColor);
+      material.emissiveIntensity = intensity * 2;
+    });
   }
 
   setModelForDevice = function (id) {
     if (models[id]) mountModel(id);
-    if (id === "x7") loadX7Model();
+    if (requestedModels.has(id)) return;
+    requestedModels.add(id);
+    loadDeviceAsset(id, function (gltf) {
+      if (id === "x7") gltf.scene.traverse(function (node) {
+        if (!node.isMesh) return;
+        [].concat(node.material).forEach(function (material) {
+          if (material && material.emissive && material.emissive.getHex() !== 0) rgbMaterials.add(material);
+        });
+      });
+      models[id] = fitDevicePreview(prepareGroup(gltf.scene, false, 1.12));
+      if (id === "i3") models[id].scale.multiplyScalar(0.82);
+      if (activeDevice === id) mountModel(id);
+    }, function () {
+      requestedModels.delete(id);
+      if (activeDevice === id && !models[id]) fallBack();
+    });
   };
-
-  buildProceduralModels();
-  loadModel();
-  loadBoseModel();
-  loadI3Model();
-  loadSoundProModel();
+  setModelForDevice(activeDevice);
 
   /* ---------- viewport ---------- */
   function resize() {
@@ -458,6 +474,7 @@
     if (!modelLoaded) return;
 
     syncThemeLighting();
+    updateDeviceRgb(performance.now());
 
     var dt = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
@@ -503,6 +520,9 @@
     var idleYaw = (!interacted && !prefersReduced) ? Math.sin(now * 0.00038) * 0.052 : 0;
     var bob = prefersReduced ? 0 : Math.sin(now * 0.0009) * 0.022;
 
+    var scale = prefersReduced ? settingsScaleTarget :
+      THREE.MathUtils.lerp(pivot.scale.x, settingsScaleTarget, 1 - Math.exp(-dt * 6));
+    pivot.scale.setScalar(scale);
     pivot.rotation.y = yaw + idleYaw;
     pivot.rotation.x = pitch;
     pivot.position.y = bob;

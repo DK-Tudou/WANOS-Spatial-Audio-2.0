@@ -1,0 +1,283 @@
+/* Audio, lighting and maintenance share the compact settings panel language. */
+#modulePage .module-panel.console-panel:not([hidden]) {
+  display:flex; flex-direction:column; gap:14px; align-items:stretch;
+  padding:22px 24px; overflow:auto; background:none; animation:none;
+}
+.console-accessible-title {
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
+}
+#modulePage :is(.console-audio-grid,.console-light-grid,.console-update-grid) {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-items:start;
+}
+#modulePage .console-surface {
+  min-width:0; padding:18px 20px; border:0;
+  border-radius:12px; background:var(--ui-panel); box-shadow:none;
+}
+#modulePage .console-section-head {
+  display:flex; align-items:center; justify-content:space-between;
+  margin:0 0 12px; padding:0; border:0;
+}
+#modulePage :is(.console-section-head h3,.console-light-field h3) {
+  margin:0; color:var(--ui-text); font:600 16px/1.4 var(--font);
+}
+#modulePage .console-panel .level-control {
+  display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center;
+  gap:8px; padding:0; margin:0; border:0; background:none;
+}
+#modulePage .console-panel .level-control__name { font:500 14px/1.4 var(--font); }
+#modulePage .console-panel .level-control__icon { color:var(--ui-muted); }
+#modulePage .console-panel .level-control__icon svg { width:18px; height:18px; }
+#modulePage .console-panel .level-control output {
+  grid-column:3; grid-row:1; color:var(--ui-text); font:500 18px/1.3 var(--font-data);
+}
+#modulePage .console-panel .level-control output::after { font-size:11px; }
+#modulePage .console-panel .level-control input { grid-column:1/-1; grid-row:2; width:100%; }
+#modulePage .console-panel .audio-toggles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#modulePage .console-panel .level-control--mic { margin-bottom:14px; }
+#modulePage .console-panel :is(.audio-toggle,.voice-select) {
+  min-height:40px; padding:7px 10px; gap:8px; border-radius:8px; font:500 14px var(--font);
+}
+#modulePage .console-panel .audio-toggle__icon { width:24px; height:24px; }
+#modulePage .console-panel .audio-toggle__icon svg { width:16px; height:16px; }
+#modulePage .console-panel .voice-select { margin-top:8px; width:100%; }
+#modulePage .console-host-only { display:none; }
+body[data-mode="host"] #modulePage .console-host-only { display:flex; }
+#modulePage .console-route {
+  align-items:center; justify-content:space-between; gap:8px; margin-top:12px;
+  padding-top:0; border:0; color:var(--ui-muted); font-size:14px;
+}
+#modulePage :is(.console-button,.console-primary,.console-segment button) {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:34px; padding:6px 12px; border:1px solid var(--ui-border);
+  border-radius:8px; background:var(--ui-control); color:var(--ui-text);
+  font:500 14px/1.3 var(--font); cursor:pointer;
+}
+#modulePage :is(.console-button,.console-primary) svg { width:16px; height:16px; }
+#modulePage .console-update-main .console-primary {
+  width:auto; min-width:120px; background:var(--settings-accent); color:var(--ui-base); border-color:transparent;
+}
+#modulePage .console-primary:disabled { opacity:.55; cursor:default; }
+#modulePage .lighting-settings.console-light-editor {
+  display:grid;
+  gap:14px;
+  margin:0;
+}
+#modulePage .console-light-editor .lighting-power {
+  min-height:60px;
+  padding:12px 16px;
+}
+#modulePage .console-light-editor .lighting-color-card {
+  gap:14px;
+  padding:16px;
+}
+#modulePage .lighting-options { display:grid; gap:12px; padding:16px; }
+#modulePage .console-light-field {
+  display:grid; grid-template-columns:92px minmax(0,1fr); align-items:center; gap:12px;
+}
+#modulePage .console-light-field h3 { font-size:14px; }
+#modulePage .console-segment { display:flex; gap:6px; }
+@media(max-width:560px) {
+  #modulePage .console-light-field { grid-template-columns:1fr; gap:6px; }
+}
+body[data-module="lighting"] #modulePage #settingsDeviceSlot { background:none; }
+#modulePage .console-update-grid .console-surface { padding:14px 16px; }
+#modulePage .maintenance-row {
+  display:grid; grid-template-columns:36px minmax(0,1fr) auto auto;
+  align-items:center; gap:12px;
+}
+#modulePage .console-maintenance .maintenance-row { grid-template-columns:36px minmax(0,1fr) auto; }
+#modulePage .maintenance-icon {
+  display:grid; place-items:center; width:36px; height:36px;
+  border-radius:8px; background:var(--ui-control); color:var(--ui-muted);
+}
+#modulePage .maintenance-icon svg { width:18px; height:18px; }
+#modulePage .maintenance-copy h3 { margin:0 0 4px; font:600 15px/1.3 var(--font); }
+#modulePage .maintenance-copy span, #modulePage .console-update-status, #modulePage [data-reset-status] {
+  color:var(--ui-muted); font:400 13px/1.5 var(--font);
+}
+#modulePage .maintenance-version { font:500 13px var(--font-data); white-space:nowrap; }
+#modulePage .console-update-grid .console-primary {
+  min-width:0; background:var(--ui-selected); color:var(--ui-text);
+}
+#modulePage .maintenance-progress { margin:12px 0 0 48px; }
+#modulePage .console-progress { width:100%; height:6px; accent-color:var(--settings-accent); margin-top:8px; }
+#modulePage [data-reset-status]:empty { display:none; }
+@media(max-width:560px) {
+  #modulePage .console-update-main .maintenance-row { grid-template-columns:36px minmax(0,1fr) auto; }
+  #modulePage .console-update-main .console-primary { grid-column:2/-1; justify-self:start; }
+}
+#modulePage .reset-confirm { margin-top:12px; padding:12px; border:0; border-radius:8px; background:var(--ui-control); }
+#modulePage .reset-confirm[hidden], #modulePage .console-progress[hidden] { display:none; }
+@media(max-width:1150px) {
+  #modulePage .module-panel.console-panel:not([hidden]) { padding:16px; }
+  #modulePage .console-surface { padding:14px; }
+}
+@media(max-width:700px) {
+  #modulePage .console-panel .audio-toggles { grid-template-columns:1fr; }
+}
+@media(prefers-reduced-motion:reduce) {
+}
+/* Switches already communicate state through their tracks. */
+#modulePage .console-panel :is(.audio-toggle,.lighting-power) {
+  border-color:transparent !important;
+  box-shadow:none;
+}
+#modulePage .console-panel :is(.audio-toggle,.lighting-power)[aria-checked="true"] {
+  background:var(--ui-selected);
+}
+
+/* Keep microphone controls on one surface with aligned labels and actions. */
+#modulePage .console-input .audio-toggles {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+#modulePage .console-panel .console-input :is(.audio-toggle,.voice-select) {
+  padding-inline:4px;
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+  gap:10px;
+}
+#modulePage .console-panel .console-input .audio-toggle {
+  min-height:48px;
+  padding-inline:10px;
+  background:var(--ui-control);
+}
+#modulePage .console-panel .console-input .audio-toggle[aria-checked="true"] {
+  background:var(--ui-selected);
+}
+#modulePage .console-panel .console-input .audio-toggle__icon {
+  background:transparent;
+  color:var(--ui-muted);
+  box-shadow:none;
+}
+#modulePage .console-input .voice-select { margin-top:2px; }
+@media (hover:hover) and (pointer:fine) {
+  #modulePage .console-panel .console-input :is(.audio-toggle,.voice-select):hover {
+    background:var(--ui-control);
+  }
+}
+
+/* Preview overlays mirror settings without intercepting model rotation. */
+.device-context-ring {
+  display:none;
+  position:absolute;
+  top:46%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:min(76cqw,72cqh);
+  aspect-ratio:1;
+  border-radius:50%;
+  pointer-events:none;
+}
+body[data-module="lighting"][data-device-rgb="true"] #modulePage:has(.lighting-power.is-on) .device-context-ring {
+  display:block;
+  width:min(57cqw,49cqh);
+  background:radial-gradient(circle closest-side, color-mix(in srgb,var(--lamp,#80f397) 14%,transparent),transparent);
+  height:auto;
+  border-radius:0;
+  z-index:0;
+  opacity:var(--light-preview,.8);
+  mask-image:radial-gradient(circle closest-side, #000 30%, #000b 72%, transparent);
+  transition:opacity 280ms ease;
+}
+body[data-module="lighting"] .device-context-ring::before,
+body[data-module="lighting"] .device-context-ring::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle, var(--lamp,#80f397) 0 1px, transparent 1.45px) center / 9px 9px;
+}
+body[data-module="lighting"] .device-context-ring::before { opacity:.24; }
+body[data-module="lighting"] .device-context-ring::after {
+  mask-image:radial-gradient(ellipse at 34% 38%,#000,transparent 64%);
+  opacity:.64;
+  animation:lighting-dot-pulse 5s ease-in-out infinite alternate;
+}
+@starting-style {
+  body[data-module="lighting"][data-device-rgb="true"] #modulePage:has(.lighting-power.is-on) .device-context-ring { opacity:0; }
+}
+@keyframes lighting-dot-pulse {
+  from { opacity:.18; }
+  to { opacity:.78; }
+}
+body[data-module="updates"] .device-context-ring {
+  display:block;
+  z-index:0;
+  width:min(92cqw,72cqh);
+  border-radius:0;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 7px, #c6d4e109 7px 8px),
+    radial-gradient(ellipse at 34% 26%, #9baec430, transparent 67%),
+    radial-gradient(ellipse at 68% 62%, #7c91a61e, transparent 66%);
+  mask-image:radial-gradient(ellipse closest-side, #000 26%, #000c 63%, transparent);
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-module="lighting"] .device-context-ring { transition:none; }
+  body[data-module="lighting"] .device-context-ring::after { animation:none; }
+}
+
+#modulePage .console-panel .console-slider::after { display:none; }
+#modulePage .console-panel .console-slider {
+  grid-template-columns:20px 66px minmax(0,1fr) 52px;
+  gap:8px 12px;
+  min-height:48px;
+  margin:0;
+}
+#modulePage .console-panel .console-slider > input {
+  grid-area:1 / 3;
+  height:44px;
+  background-size:100% 6px;
+}
+#modulePage .console-panel .console-slider > output {
+  grid-area:1 / 4;
+  text-align:right;
+  font:600 14px/1 var(--font);
+  font-variant-numeric:tabular-nums;
+}
+#modulePage .console-panel .console-slider > input::-webkit-slider-thumb {
+  width:20px;
+  height:20px;
+  border:2px solid var(--ui-panel);
+  background:var(--ui-text);
+}
+#modulePage .console-input .audio-toggle[aria-checked="true"] {
+  border-color:transparent !important;
+  box-shadow:none;
+}
+@media(max-width:760px) {
+  #modulePage .console-panel .console-slider { grid-template-columns:20px minmax(0,1fr) auto; }
+  #modulePage .console-panel .console-slider > input { grid-area:2 / 1 / 3 / -1; }
+  #modulePage .console-panel .console-slider > output { grid-area:1 / 3; }
+}
+
+/* Match the lighting reference with a full-width switch and a separate palette. */
+#modulePage .lighting-settings.console-light-editor { gap:16px; }
+#modulePage .console-light-editor .lighting-power {
+  min-height:86px;
+  padding:16px 20px;
+  gap:14px;
+  border-radius:12px;
+}
+#modulePage .console-light-editor .lighting-power[aria-checked="true"] {
+  box-shadow:inset 0 0 0 1px var(--ui-selected-border);
+}
+#modulePage .console-light-editor .lighting-power .audio-toggle__icon {
+  width:36px;
+  height:36px;
+}
+#modulePage .console-light-editor .lighting-color-card {
+  gap:22px;
+  padding:18px 20px;
+}
+#modulePage .console-light-editor .lighting-color-card__picker {
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+}
+#modulePage .console-light-editor .lighting-color { min-height:44px; }
+#modulePage .console-light-editor .lighting-presets {
+  flex-wrap:wrap;
+  gap:8px;
+}

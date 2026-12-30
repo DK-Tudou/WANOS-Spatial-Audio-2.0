@@ -2,7 +2,7 @@
    settings window and its portalled controls. Only state and data use it. */
 body {
   --settings-accent: var(--theme-accent);
-  --settings-focus: var(--theme-bright);
+  --settings-focus: var(--theme-accent);
 }
 :is(#modulePage, #presetSaveModal, .preset-popover, .voice-effect-popover) {
   --canvas: #101216;
@@ -15,12 +15,12 @@ body {
   --control: #24282f;
   --active: #30353d;
   /* Use stronger color for selections and softer tints for grouped controls. */
-  --tint: color-mix(in srgb, var(--settings-accent) 12%, var(--surface));
-  --selected: color-mix(in srgb, var(--settings-accent) 11%, var(--control));
-  --selection-line: color-mix(in srgb, var(--settings-accent) 38%, var(--track));
-  --card-top: color-mix(in srgb, var(--settings-accent) 19%, var(--control));
-  --card-line: color-mix(in srgb, var(--settings-accent) 55%, var(--track));
-  --signal: color-mix(in srgb, var(--settings-accent) 83%, var(--meter));
+  --tint: color-mix(in srgb, var(--settings-accent) 5%, var(--surface));
+  --selected: color-mix(in srgb, var(--settings-accent) 7%, var(--control));
+  --selection-line: color-mix(in srgb, var(--settings-accent) 28%, var(--track));
+  --card-top: color-mix(in srgb, var(--settings-accent) 8%, var(--control));
+  --card-line: color-mix(in srgb, var(--settings-accent) 32%, var(--track));
+  --signal: var(--settings-accent);
   --theme-accent: var(--meter);
   --theme-bright: var(--ink);
   --green: var(--meter);
@@ -121,10 +121,9 @@ body[data-module-open="true"] #modulePage { transform: scale(1); }
   bottom: 0;
   width: var(--preview);
   overflow: hidden;
-  border-right: 1px solid var(--rule);
   container-type: size;
   --glow: var(--settings-accent);
-  background: radial-gradient(ellipse closest-side at 50% 46%, color-mix(in srgb, var(--glow) 12%, transparent), transparent);
+  background: radial-gradient(ellipse closest-side at 50% 46%, color-mix(in srgb, var(--glow) 5%, transparent), transparent);
 }
 #settingsDeviceSlot .hero__stage {
   width: min(108cqw, 98cqh);
@@ -134,7 +133,7 @@ body[data-module-open="true"] #modulePage { transform: scale(1); }
   top: -4%;
 }
 #settingsDeviceSlot .hero__stage::before {
-  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--glow) 12%, transparent), transparent);
+  background: none;
 }
 #settingsDeviceSlot .device-caption {
   position: absolute;
@@ -168,10 +167,7 @@ body[data-module-open="true"] #modulePage { transform: scale(1); }
 }
 body:is([data-module="audio"],[data-module="host-audio"]) .device-dial { display: block; }
 body[data-module="lighting"] #settingsDeviceSlot { --glow: transparent; }
-body[data-module="lighting"] #modulePage:has(.lighting-power.is-on) #settingsDeviceSlot {
-  --glow: var(--lamp);
-  background: radial-gradient(ellipse closest-side at 50% 46%, color-mix(in srgb, var(--lamp) 33%, transparent), transparent);
-}
+
 
 /* One switch for both modes, including the full-width clickable rows. */
 #modulePage :is(.eq-power,.game-profile-power) {
@@ -602,6 +598,15 @@ body[data-module="lighting"] #modulePage:has(.lighting-power.is-on) #settingsDev
   color: var(--ink);
 }
 #gamePresetEditor .spatial-speaker { width: 36px; height: 32px; font: 600 12px var(--font-data); }
+#gamePresetEditor .game-setting-label { display: inline-flex; align-items: center; gap: 5px; }
+#gamePresetEditor .setting-tip-wrap { position: relative; display: inline-flex; align-items: center; }
+#gamePresetEditor .setting-tip-wrap .setting-tip { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; min-width: 20px; min-height: 20px; padding: 2px; border: 0; border-radius: 50%; background: transparent; color: var(--secondary); cursor: help; }
+#gamePresetEditor .setting-tip svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+#gamePresetEditor .setting-tip-wrap .setting-tip:is(:hover,:focus-visible) { color: var(--settings-focus); outline: none; }
+#gamePresetEditor .setting-tip-content { position: absolute; z-index: 30; top: calc(100% + 7px); left: -70px; display: grid; gap: 9px; width: 270px; padding: 13px 15px; border: 1px solid var(--rule); border-radius: 9px; background: #252c32; color: #c9d2d9; box-shadow: 0 8px 24px #0007; font: 400 12px/1.5 var(--font); text-align: left; visibility: hidden; opacity: 0; pointer-events: none; }
+#gamePresetEditor .setting-tip-content span { display: block; }
+#gamePresetEditor .setting-tip-content b { display: block; color: var(--settings-focus); font-size: 12px; }
+#gamePresetEditor .setting-tip-wrap:is(:hover,:focus-within) .setting-tip-content { visibility: visible; opacity: 1; }
 #gamePresetEditor .spatial-speaker::after { display: none; }
 #gamePresetEditor .spatial-listener { font-size: 11px; }
 #gamePresetEditor .spatial-listener i {
@@ -1329,7 +1334,8 @@ body[data-debug-devices="single"] .device-panel { display: none; }
 #routingCards .channel-preset__emblem { width: 23px; height: 27px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff; }
 #routingCards .channel-preset__copy { display: block; }
 #routingCards .channel-preset__name { color: #fff; font-size: 15px; }
-#routingCards .channel-preset__chevron { display: none; }
+#routingCards .channel-preset__chevron { display: block; height: 12px; margin-inline-start: auto; }
+#routingCards .channel-preset__current[aria-expanded="true"] .channel-preset__chevron { transform: rotate(180deg); }
 #routingCards .channel-preset__current:hover,
 #routingCards .channel-preset__current[aria-expanded="true"] {
   background: linear-gradient(180deg,color-mix(in srgb,var(--preset-key) 78%,white),var(--preset-key));
@@ -1339,3 +1345,30 @@ body[data-debug-devices="single"] .device-panel { display: none; }
 
 #routingCards .channel-preset__current { padding-block: 5px; }
 #routingCards .channel-preset__emblem { height: 24px; }
+
+
+/* Each channel uses its preset color for the live level display. */
+#routingCards .channel-card {
+  --channel-level: var(--preset-key, var(--settings-accent));
+}
+#routingCards .channel-card .channel-card__gain {
+  --arc-color: var(--channel-level);
+}
+#routingCards .channel-card .channel-card__bar i.is-on {
+  background: var(--channel-level);
+}
+#routingCards .channel-card :is(.channel-card__value, .channel-card__unit) {
+  color: var(--channel-level);
+}
+#routingCards .channel-card .channel-card__value {
+  color: color-mix(in srgb, var(--channel-level) 72%, white);
+}
+#routingCards .channel-card.is-muted .channel-card__gain {
+  --arc-color: var(--track);
+}
+#routingCards .channel-card.is-muted .channel-card__bar i.is-on {
+  background: var(--track);
+}
+#routingCards .channel-card.is-muted :is(.channel-card__value, .channel-card__unit) {
+  color: var(--secondary);
+}

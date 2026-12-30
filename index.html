@@ -7,26 +7,29 @@
   <meta name="description" content="WANOS 空间音频驱动首页">
   <title>WANOS · 空间音频</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=compact-fleet-1">
-  <link rel="stylesheet" href="settings.css?v=42">
-  <link rel="stylesheet" href="ui-refinement.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=theme-3">
+  <link rel="stylesheet" href="settings.css?v=48">
+  <link rel="stylesheet" href="ui-refinement.css?v=20">
+  <link rel="stylesheet" href="console-design.css?v=24">
+  <link rel="stylesheet" href="visual-system.css?v=11">
   <script src="assets/vendor/three.min.js" defer></script>
   <script src="assets/vendor/GLTFLoader.js" defer></script>
   <script src="scene.js?v=13" defer></script>
   <script src="assets/procedural-models.js?v=7" defer></script>
-  <script src="hero.js?v=33" defer></script>
+  <script src="hero.js?v=40" defer></script>
   <script src="mode.js?v=34" defer></script>
   <script src="channels.js?v=44" defer></script>
   <script src="eq-plot.js?v=3" defer></script>
-  <script src="game-presets.js?v=57" defer></script>
+  <script src="game-presets.js?v=58" defer></script>
   <script src="presets.js?v=8" defer></script>
   <script src="menus.js?v=5" defer></script>
   <script src="form-feedback.js?v=1" defer></script>
   <script src="account.js?v=13" defer></script>
   <script src="debug-panel.js?v=12" defer></script>
   <script src="app-update.js?v=7" defer></script>
-  <script src="modules.js?v=28" defer></script>
+  <script src="modules.js?v=33" defer></script>
   <script src="lighting.js?v=2" defer></script>
+  <script src="console-design.js?v=11" defer></script>
 </head>
 <body data-space="field" data-mode="embedded" data-workspace-open="false" data-module="audio" data-module-open="false">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -69,6 +72,9 @@
       <path d="M4 7h6.2M15 7h5M4 17h2.2M10.5 17H20"/>
       <circle cx="12.6" cy="7" r="2.2"/>
       <circle cx="8.4" cy="17" r="2.2"/>
+    </symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24">
+      <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24">
       <path d="M20 11a8 8 0 1 0-2.35 6.34"/>
@@ -174,10 +180,10 @@
             <div class="space-bar" aria-label="三维背景">
               <div class="theme-menu__row"><span>背景</span><span class="space-bar__name" id="spaceName">地形</span></div>
               <div class="space-picker" role="group" aria-label="选择三维背景">
-                <button class="bg-btn is-active" type="button" data-space="field" aria-pressed="true" aria-label="地形" title="地形 · 数字地表"><span class="bg-btn__thumb"></span><span class="bg-btn__label">地形</span></button>
+                <button class="bg-btn is-active" type="button" data-space="flow" aria-pressed="true" aria-label="流光" title="流光 · 能量波带"><span class="bg-btn__thumb"></span><span class="bg-btn__label">流光</span></button>
                 <button class="bg-btn" type="button" data-space="array" aria-pressed="false" aria-label="阵列" title="阵列 · 声谱矩阵"><span class="bg-btn__thumb"></span><span class="bg-btn__label">阵列</span></button>
                 <button class="bg-btn" type="button" data-space="echo" aria-pressed="false" aria-label="声场" title="声场 · 回响轨道"><span class="bg-btn__thumb"></span><span class="bg-btn__label">声场</span></button>
-                <button class="bg-btn" type="button" data-space="flow" aria-pressed="false" aria-label="流光" title="流光 · 能量波带"><span class="bg-btn__thumb"></span><span class="bg-btn__label">流光</span></button>
+                <button class="bg-btn" type="button" data-space="field" aria-pressed="false" aria-label="地形" title="地形 · 数字地表"><span class="bg-btn__thumb"></span><span class="bg-btn__label">地形</span></button>
               </div>
               <p class="theme-menu__hint">移动指针 / 滚动 · 探索纵深</p>
             </div>
@@ -216,55 +222,45 @@
       <aside class="device-panel" aria-labelledby="devicesTitle">
         <header class="device-panel__head">
           <h2 id="devicesTitle">设备<span>DEVICES</span></h2>
-          <span class="device-panel__count"><b>05</b> 台</span>
+          <span class="device-panel__count"><b>04</b> 台</span>
         </header>
 
         <div class="device-list">
-          <button class="device is-active" type="button" data-device="airpods" aria-pressed="true" aria-label="Apple AirPods Max，已连接">
+          <button class="device is-active" type="button" data-device="bose" aria-pressed="true" aria-label="Bose QC35，已连接">
             <span class="device__index">01</span>
             <span class="device__icon"><svg aria-hidden="true"><use href="#i-headphones"/></svg></span>
             <span class="device__text">
-              <span class="device__name" title="Apple AirPods Max">Apple AirPods Max</span>
+              <span class="device__name" title="Bose QC35">Bose QC35</span>
               <span class="device__status device__status--online"><i></i>已连接</span>
             </span>
             <span class="device__connection" aria-label="连接方式：蓝牙"><svg aria-hidden="true"><use href="#i-bluetooth"/></svg></span>
           </button>
 
-          <button class="device" type="button" data-device="x7" aria-pressed="false" aria-label="X7 Elite，在线">
+          <button class="device" type="button" data-device="x7" aria-pressed="false" aria-label="HP RGB 耳机，在线">
             <span class="device__index">02</span>
             <span class="device__icon"><svg aria-hidden="true"><use href="#i-headphones"/></svg></span>
             <span class="device__text">
-              <span class="device__name" title="X7 Elite">X7 Elite</span>
+              <span class="device__name" title="HP RGB 耳机">HP RGB 耳机</span>
               <span class="device__status device__status--online"><i></i>在线</span>
             </span>
             <span class="device__connection" aria-label="连接方式：2.4G"><svg aria-hidden="true"><use href="#i-wifi"/></svg></span>
           </button>
 
-          <button class="device" type="button" data-device="soundpro" aria-pressed="false" aria-label="Sound PRO，连接中">
+          <button class="device" type="button" data-device="soundpro" aria-pressed="false" aria-label="AirPods Pro，连接中">
             <span class="device__index">03</span>
             <span class="device__icon"><svg aria-hidden="true"><use href="#i-earbud"/></svg></span>
             <span class="device__text">
-              <span class="device__name" title="Sound PRO">Sound PRO</span>
+              <span class="device__name" title="AirPods Pro">AirPods Pro</span>
               <span class="device__status device__status--connecting"><i></i>连接中…</span>
             </span>
             <span class="device__connection" aria-label="连接方式：蓝牙"><svg aria-hidden="true"><use href="#i-bluetooth"/></svg></span>
           </button>
 
-          <button class="device" type="button" data-device="bose" aria-pressed="false" aria-label="Bose QC35，蓝牙连接失败">
+          <button class="device" type="button" data-device="i3" aria-pressed="false" aria-label="罗技音箱，离线">
             <span class="device__index">04</span>
-            <span class="device__icon"><svg aria-hidden="true"><use href="#i-headphones"/></svg></span>
-            <span class="device__text">
-              <span class="device__name" title="Bose QC35">Bose QC35</span>
-              <span class="device__status device__status--failed"><i></i>蓝牙连接失败</span>
-            </span>
-            <span class="device__connection" aria-label="连接方式：蓝牙"><svg aria-hidden="true"><use href="#i-bluetooth"/></svg></span>
-          </button>
-
-          <button class="device" type="button" data-device="i3" aria-pressed="false" aria-label="i3 PRO，离线">
-            <span class="device__index">05</span>
             <span class="device__icon"><svg aria-hidden="true"><use href="#i-speaker"/></svg></span>
             <span class="device__text">
-              <span class="device__name" title="i3 PRO">i3 PRO</span>
+              <span class="device__name" title="罗技音箱">罗技音箱</span>
               <span class="device__status device__status--offline"><i></i>离线</span>
             </span>
             <span class="device__connection" aria-label="连接方式：USB"><svg aria-hidden="true"><use href="#i-usb"/></svg></span>
@@ -276,7 +272,7 @@
       <section class="hero" aria-labelledby="heroTitle">
         <div class="hero__copy">
           <p class="hero__eyebrow"><i></i><span>ACTIVE DEVICE</span><b>当前设备</b></p>
-          <h1 id="heroTitle">Apple AirPods Max</h1>
+          <h1 id="heroTitle">Bose QC35</h1>
           <div class="hero__meta" aria-label="连接、电量与渲染路径">
             <span class="meta-item">
               <span class="meta-label">LINK</span>
@@ -306,8 +302,8 @@
 
         <div class="hero__art">
           <div class="hero__stage" id="heroStage">
-            <img class="hero__image" id="heroImage" src="assets/device-airpods-max.png" alt="Apple AirPods Max 头戴式耳机" width="1024" height="1024" draggable="false">
-            <canvas class="hero__canvas" id="heroCanvas" role="img" aria-label="Apple AirPods Max 三维模型，按住鼠标或触控拖动可旋转"></canvas>
+            <img class="hero__image" id="heroImage" src="assets/device-airpods-max.png" alt="Bose QC35 头戴式耳机" width="1024" height="1024" draggable="false">
+            <canvas class="hero__canvas" id="heroCanvas" role="img" aria-label="Bose QC35 三维模型，按住鼠标或触控拖动可旋转"></canvas>
             <span class="hero__flash" aria-hidden="true"></span>
           </div>
           <button class="route" id="routeSwitch" type="button" role="switch" aria-checked="true" aria-label="渲染路径，当前为主机端">
@@ -342,9 +338,10 @@
 
       <section class="module-page" id="modulePage" role="dialog" aria-label="设备设置" aria-hidden="true" inert>
         <header class="settings-page-head">
-          <div class="settings-mode-switch" role="tablist" aria-label="设置模式">
-            <button type="button" role="tab" data-mode-tab="embedded" aria-selected="true">耳机模式</button>
-            <button type="button" role="tab" data-mode-tab="host" aria-selected="false">主机模式</button>
+          <div class="settings-mode-switch">
+            <button type="button" data-mode-cycle aria-label="当前为耳机模式，切换到主机模式">
+              <span>耳机模式</span><svg aria-hidden="true"><use href="#i-swap"/></svg>
+            </button>
           </div>
         <nav class="settings-page-tabs" aria-label="设置功能">
 
@@ -362,6 +359,7 @@
 
         <div class="settings-device-slot" id="settingsDeviceSlot" aria-label="当前设备">
           <div class="device-dial" aria-hidden="true"></div>
+          <div class="device-context-ring" aria-hidden="true"></div>
           <div class="device-caption"><strong id="settingsDeviceName"></strong><span id="settingsDeviceLink"></span></div>
         </div>
         <section class="module-panel module-panel--channel" data-module-page="channel" aria-labelledby="moduleChannelTitle" hidden>
@@ -401,7 +399,7 @@
                       </div>
                       <div class="spatial-controls">
                         <div class="game-setting-group"><span class="game-setting-label">设备类型</span><div class="game-segmented" role="group" aria-label="设备类型"><button type="button" data-game-profile-action="device" data-value="headphones" aria-pressed="true"><svg aria-hidden="true"><use href="#i-headphones"/></svg><span><b>耳机</b><small>入耳 / 头戴声场</small></span></button><button type="button" data-game-profile-action="device" data-value="speakers" aria-pressed="false"><svg aria-hidden="true"><use href="#i-laptop"/></svg><span><b>笔记本</b><small>扬声器外放声场</small></span></button></div></div>
-                        <div class="game-setting-group"><span class="game-setting-label">空间模式</span><div class="game-choice-list" role="group" aria-label="空间模式"><button type="button" data-game-profile-action="mode" data-value="competitive" aria-pressed="true"><b>竞技感知</b><small>定位清晰</small></button><button type="button" data-game-profile-action="mode" data-value="cinema" aria-pressed="false"><b>全景声场</b><small>沉浸环绕</small></button><button type="button" data-game-profile-action="mode" data-value="3d" aria-pressed="false"><b>三维环绕</b><small>纵深空间</small></button></div></div>
+                        <div class="game-setting-group"><span class="game-setting-label">空间模式 <span class="setting-tip-wrap"><button class="setting-tip" type="button" aria-label="空间模式说明" aria-describedby="spatialModeHelp"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.7v.6"/></svg></button><span class="setting-tip-content" id="spatialModeHelp" role="tooltip"><span><b>竞技感知</b>强化脚步、枪声等方位线索，适合 FPS 竞技对战。</span><span><b>全景声场</b>拓宽横向声场，听感自然，适合音乐聆听。</span><span><b>三维环绕</b>模拟影院多声道包围感，营造上下前后的立体氛围。</span></span></span></span><div class="game-choice-list" role="group" aria-label="空间模式"><button type="button" data-game-profile-action="mode" data-value="competitive" aria-pressed="true"><b>竞技感知</b><small>定位清晰</small></button><button type="button" data-game-profile-action="mode" data-value="cinema" aria-pressed="false"><b>全景声场</b><small>沉浸环绕</small></button><button type="button" data-game-profile-action="mode" data-value="3d" aria-pressed="false"><b>三维环绕</b><small>纵深空间</small></button></div></div>
                         <div class="game-setting-group"><span class="game-setting-label">空间大小</span><div class="game-size-list" role="group" aria-label="空间大小"><button type="button" data-game-profile-action="space" data-value="small" aria-pressed="true"><b>小空间</b><small>紧密、亲近，适合竞技</small></button><button type="button" data-game-profile-action="space" data-value="medium" aria-pressed="false"><b>中空间</b><small>平衡、自然</small></button><button type="button" data-game-profile-action="space" data-value="large" aria-pressed="false"><b>大空间</b><small>开阔、沉浸，适合大作</small></button></div></div>
                       </div>
                     </div>
@@ -425,18 +423,25 @@
             </section>
           </section>
         </section>
-        <section class="module-panel module-panel--audio is-active" role="tabpanel" data-module-page="audio" aria-labelledby="moduleAudioTitle">
-          <header class="module-panel__head"><div><h2 id="moduleAudioTitle">音频</h2><p class="module-kicker">DEVICE CONTROL</p></div><span class="module-device">Apple AirPods Max</span></header>
-          <div class="audio-layout">
-            <div class="audio-main">
-              <label class="level-control level-control--master"><span class="level-control__icon"><svg aria-hidden="true"><use href="#i-wave"/></svg></span><span class="level-control__name">主音量</span><input type="range" min="0" max="100" value="72" aria-label="主音量"><output>72</output></label>
+        <section class="module-panel module-panel--audio console-panel" role="tabpanel" data-module-page="audio" aria-labelledby="moduleAudioTitle">
+          <h2 class="console-accessible-title" id="moduleAudioTitle">音频</h2>
+          <div class="console-audio-grid">
+            <section class="console-surface console-playback">
+              <div class="console-section-head"><div><h3 data-console-copy="output">音量</h3></div></div>
+
+              <div class="level-control level-control--master console-slider"><span class="level-control__icon"><svg aria-hidden="true"><use href="#i-wave"/></svg></span><span class="level-control__name">主音量</span><input type="range" min="0" max="100" value="72" aria-label="主音量"><output>72</output></div>
+              <div class="level-control level-control--mic console-slider"><span class="level-control__icon"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span class="level-control__name">麦克风</span><input type="range" min="0" max="100" value="58" aria-label="输入音量"><output>58</output></div>
+              <div class="console-host-only console-route"><span>输出路由</span><button type="button" class="console-button" data-console-route>管理通道 <svg aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
+            </section>
+            <section class="console-surface console-input">
+              <div class="console-section-head"><div><h3>麦克风处理</h3></div></div>
+
               <div class="audio-toggles">
                 <button class="audio-toggle is-on" type="button" role="switch" aria-checked="true"><span class="audio-toggle__icon"><svg aria-hidden="true"><use href="#i-noise"/></svg></span><span>AI 降噪</span><span class="setting-switch" aria-hidden="true"></span></button>
                 <button class="audio-toggle" type="button" role="switch" aria-checked="false"><span class="audio-toggle__icon"><svg aria-hidden="true"><use href="#i-headphones"/></svg></span><span>监听</span><span class="setting-switch" aria-hidden="true"></span></button>
               </div>
-              <label class="level-control level-control--mic"><span class="level-control__icon"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span class="level-control__name">麦克风音量</span><input type="range" min="0" max="100" value="58" aria-label="麦克风音量"><output>58</output></label>
               <button class="voice-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="audio-toggle__icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></span><span>变声器</span><b data-voice-effect-value>关闭</b><span class="voice-select__chevron"><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></span></button>
-            </div>
+            </section>
           </div>
         </section>
         <section class="module-panel module-panel--presets" role="tabpanel" data-module-page="presets" aria-labelledby="modulePresetsTitle" hidden>
@@ -480,19 +485,37 @@
             </section>
           </div>
         </section>
-        <section class="module-panel module-panel--updates" role="tabpanel" data-module-page="updates" aria-labelledby="moduleUpdatesTitle" hidden>
-          <header class="module-panel__head"><div><h2 id="moduleUpdatesTitle">更新</h2><p class="module-kicker">DEVICE MAINTENANCE</p></div><span class="module-device">管理设备版本</span></header>
-          <div class="update-content">
-            <div class="update-list" aria-label="设备更新与维护">
-              <div class="update-row"><span class="update-icon"><svg aria-hidden="true"><use href="#i-headphones"/></svg></span><div><strong>耳机固件</strong><small id="firmwareDeviceName">Apple AirPods Max</small></div><code>v2.4.1</code><span class="update-state">当前版本</span><button type="button" class="module-action">检查更新</button></div>
-              <div class="update-row"><span class="update-icon"><svg aria-hidden="true"><use href="#i-usb"/></svg></span><div><strong>接收器固件</strong><small>WANOS USB Receiver</small></div><code>v1.3.2</code><span class="update-state">当前版本</span><button type="button" class="module-action">检查更新</button></div>
-              <div class="update-row update-row--reset"><span class="update-icon"><svg aria-hidden="true"><use href="#i-refresh"/></svg></span><div><strong>恢复出厂设置</strong><small>重置当前设备的设置</small></div><span class="update-row__note">设备设置将恢复默认值</span><button type="button" class="module-action module-action--quiet">恢复</button></div>
-            </div>
+        <section class="module-panel module-panel--updates console-panel" role="tabpanel" data-module-page="updates" aria-labelledby="moduleUpdatesTitle" hidden>
+          <h2 class="console-accessible-title" id="moduleUpdatesTitle">更新</h2>
+          <div class="console-update-grid">
+            <section class="console-surface console-update-main" data-firmware="headset">
+              <div class="maintenance-row">
+                <span class="maintenance-icon"><svg aria-hidden="true"><use href="#i-usb"/></svg></span>
+                <div class="maintenance-copy"><h3>耳机固件</h3><span id="firmwareDeviceName">Bose QC35</span></div>
+                <strong class="maintenance-version" data-update-version aria-label="当前版本">v2.4.1</strong>
+                <button type="button" class="console-primary" disabled>更新 <svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
+              </div>
+            </section>
+            <section class="console-surface console-update-main" data-firmware="receiver">
+              <div class="maintenance-row">
+                <span class="maintenance-icon"><svg aria-hidden="true"><use href="#i-usb"/></svg></span>
+                <div class="maintenance-copy"><h3>接收器固件</h3></div>
+                <strong class="maintenance-version" data-update-version aria-label="当前版本">v1.3.2</strong>
+                <button type="button" class="console-primary" disabled>检查更新 <svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
+              </div>
+            </section>
+            <section class="console-surface console-maintenance">
+              <div class="maintenance-row">
+                <span class="maintenance-icon"><svg aria-hidden="true"><use href="#i-refresh"/></svg></span>
+                <div class="maintenance-copy"><h3>恢复出厂设置</h3><span>将当前模式的音频与灯光恢复为默认值</span></div>
+                <button class="console-button" type="button" disabled aria-label="恢复出厂设置">执行</button>
+              </div>
+            </section>
           </div>
         </section>
-        <section class="module-panel" data-module-page="lighting" aria-labelledby="moduleLightingTitle" hidden>
+        <section class="module-panel console-panel" data-module-page="lighting" aria-labelledby="moduleLightingTitle" hidden>
           <header class="module-panel__head"><div><h2 id="moduleLightingTitle">灯光</h2><p class="module-kicker">LIGHTING</p></div><span class="module-device">设备灯效设置</span></header>
-          <div class="lighting-settings">
+          <div class="lighting-settings console-light-editor">
             <button class="audio-toggle is-on lighting-power" type="button" role="switch" aria-checked="true"><span class="audio-toggle__icon"><svg aria-hidden="true"><use href="#i-palette"/></svg></span><span class="lighting-power__copy"><strong>设备灯光</strong><small>控制设备上的灯效显示</small></span><span class="setting-switch" aria-hidden="true"></span></button>
             <section class="lighting-color-card" aria-labelledby="lightingColorTitle">
               <div class="lighting-color-card__head"><div><h3 id="lightingColorTitle">灯光颜色</h3><p>选择设备的显示颜色</p></div><output id="lightingColorValue">#80F397</output></div>
@@ -503,6 +526,10 @@
                 <button type="button" class="lighting-preset" data-lighting-color="#b48aff" aria-label="紫色" aria-pressed="false" style="--swatch:#b48aff"></button>
                 <button type="button" class="lighting-preset" data-lighting-color="#ffc66e" aria-label="琥珀色" aria-pressed="false" style="--swatch:#ffc66e"></button>
               </div></div>
+            </section>
+            <section class="console-surface lighting-options" aria-label="灯效与亮度">
+              <div class="console-light-field"><h3>灯效</h3><div class="console-segment" role="group" aria-label="灯效"><button type="button" data-light-effect="steady" aria-pressed="true">常亮</button><button type="button" data-light-effect="breath" aria-pressed="false">呼吸</button></div></div>
+              <label class="level-control console-brightness console-slider"><span class="level-control__icon"><svg aria-hidden="true"><use href="#i-palette"/></svg></span><span class="level-control__name">亮度</span><input type="range" min="0" max="100" value="80" aria-label="亮度"><output>80</output></label>
             </section>
           </div>
         </section>

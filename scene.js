@@ -27,6 +27,7 @@
     if (!rememberedSpace && themeAtStart === "red") rememberedSpace = localStorage.getItem("wanos-space-amber");
     if (["field", "array", "echo", "flow"].indexOf(rememberedSpace) !== -1) body.setAttribute("data-space", rememberedSpace);
   } catch (err) { /* storage can be unavailable */ }
+  if (!body.getAttribute("data-space")) body.setAttribute("data-space", "flow");
   if (!space || !canvas || !window.THREE) {
     if (space) space.classList.add("no-webgl");
     if (pickerBar) pickerBar.hidden = true;
@@ -931,9 +932,9 @@
     flow: buildFlow()
   };
   var modeNames = { field: "地形", array: "阵列", echo: "声场", flow: "流光" };
-  var currentId = "field";
-  var current = modes.field;
-  var selectedId = "field";
+  var currentId = body.getAttribute("data-space") || "flow";
+  var current = modes[currentId] || modes.flow;
+  var selectedId = currentId;
   var switchToken = 0;
   var activeTheme = themeAtStart;
 

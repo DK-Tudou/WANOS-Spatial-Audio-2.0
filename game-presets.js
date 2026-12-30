@@ -145,17 +145,23 @@
   }
   function renderSpatialPosition() {
     if (!spatialMap || !spatialScene) return;
+    var spaceScale = spatialDistanceScale();
     spatialMap.dataset.angle = (Math.round(current().rotation) % 360) + "°";
     spatialScene.style.setProperty("--rotation", current().rotation + "deg");
     spatialScene.querySelectorAll("[data-spatial-speaker]").forEach(function (speaker) {
       var position = current().speakers[Number(speaker.getAttribute("data-spatial-speaker"))];
       if (!position) return;
-      speaker.style.setProperty("--x", (position.x * 100) + "%");
-      speaker.style.setProperty("--y", (position.y * 100) + "%");
+      var x = clamp(.5 + (position.x - .5) * spaceScale, .04, .96);
+      var y = clamp(.5 + (position.y - .5) * spaceScale, .05, .95);
+      speaker.style.setProperty("--x", (x * 100) + "%");
+      speaker.style.setProperty("--y", (y * 100) + "%");
       if (speaker.matches(".is-moving,:focus-visible")) aimGuide(speaker);
       speaker.style.setProperty("--counter-rotation", (-current().rotation) + "deg");
-      speaker.setAttribute("aria-valuetext", Math.round(position.x * 100) + "%, " + Math.round(position.y * 100) + "%");
+      speaker.setAttribute("aria-valuetext", Math.round(x * 100) + "%, " + Math.round(y * 100) + "%");
     });
+  }
+  function spatialDistanceScale() {
+    return { small: .76, medium: 1, large: 1.15 }[current().space] || 1;
   }
 
   function render() {
@@ -214,9 +220,10 @@
         var dx = event.clientX - rect.left - rect.width / 2;
         var dy = event.clientY - rect.top - rect.height / 2;
         var angle = current().rotation * Math.PI / 180;
+        var scale = spatialDistanceScale();
         current().speakers[spatialDrag.speakerIndex] = {
-          x: clamp(.5 + (dx * Math.cos(angle) + dy * Math.sin(angle)) / rect.width, .06, .94),
-          y: clamp(.5 + (-dx * Math.sin(angle) + dy * Math.cos(angle)) / rect.height, .08, .92)
+          x: clamp(.5 + (dx * Math.cos(angle) + dy * Math.sin(angle)) / rect.width / scale, .06, .94),
+          y: clamp(.5 + (-dx * Math.sin(angle) + dy * Math.cos(angle)) / rect.height / scale, .08, .92)
         };
       } else {
         var nextAngle = Math.atan2(event.clientY - rect.top - rect.height / 2, event.clientX - rect.left - rect.width / 2);

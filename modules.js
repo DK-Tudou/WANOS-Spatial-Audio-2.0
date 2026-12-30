@@ -4,6 +4,7 @@
   var navButtons = Array.prototype.slice.call(document.querySelectorAll("[data-module-target]"));
   var panels = Array.prototype.slice.call(document.querySelectorAll("[data-module-page]"));
   var modulePage = document.getElementById("modulePage");
+  var modeCycle = modulePage.querySelector("[data-mode-cycle]");
   var routingBoard = document.getElementById("routingBoard");
   var heroStage = document.getElementById("heroStage");
   var settingsDeviceSlot = document.getElementById("settingsDeviceSlot");
@@ -24,7 +25,7 @@
     if (isOpen) {
       modulePage.inert = false;
       modulePage.setAttribute("aria-hidden", "false");
-      modulePage.querySelector('[data-mode-tab][aria-selected="true"]').focus({ preventScroll: true });
+      modeCycle.focus({ preventScroll: true });
     } else {
       // Changing mode can hide the button that originally opened the dialog.
       var target = opener && opener.offsetWidth ? opener : navButtons.find(function (button) {
@@ -85,12 +86,11 @@
       if (active && isOpen) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
-    document.querySelectorAll("[data-mode-tab]").forEach(function (tab) {
-      tab.setAttribute("aria-selected", String(tab.getAttribute("data-mode-tab") === body.getAttribute("data-mode")));
-    });
-    document.querySelectorAll(".settings-mode-switch").forEach(function (switcher) {
-      switcher.setAttribute("aria-label", "设置模式：" + (body.getAttribute("data-mode") === "host" ? "主机模式" : "耳机模式"));
-    });
+    var hostMode = body.dataset.mode === "host";
+    var modeLabel = hostMode ? "主机模式" : "耳机模式";
+    var nextLabel = hostMode ? "耳机模式" : "主机模式";
+    modeCycle.querySelector("span").textContent = modeLabel;
+    modeCycle.setAttribute("aria-label", "当前为" + modeLabel + "，切换到" + nextLabel);
     syncDialogFocus();
     panels.forEach(function (panel) {
       var active = panel.getAttribute("data-module-page") === panelKey(current);
@@ -104,7 +104,16 @@
     if (audioTitle) audioTitle.textContent = current === "host-audio" ? "音频" : "音频";
   }
 
+  window.addEventListener("wanos-device-change", function () {
+    if (!isOpen) return;
+    if (current === "lighting" && body.dataset.deviceRgb !== "true") {
+      current = body.dataset.mode === "host" ? "host-audio" : "audio";
+    }
+    render();
+  });
+
   function setModule(name) {
+    if (name === "lighting" && body.dataset.deviceRgb !== "true") return;
     if (!panels.some(function (panel) { return panel.getAttribute("data-module-page") === panelKey(name); })) return;
     current = name;
     isOpen = true;
@@ -135,15 +144,8 @@
     render();
   });
 
-  document.querySelectorAll("[data-mode-tab]").forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      var mode = tab.getAttribute("data-mode-tab");
-      var route = document.getElementById("routeSwitch");
-      if (document.body.getAttribute("data-mode") !== mode && route) route.click();
-      if (isOpen && mode === "host" && current === "audio") current = "host-audio";
-      else if (isOpen && mode === "embedded" && current === "host-audio") current = "audio";
-      render();
-    });
+  modeCycle.addEventListener("click", function () {
+    document.getElementById("routeSwitch").click();
   });
 
   document.querySelectorAll("[data-mode-entry]").forEach(function (entry) {
@@ -166,12 +168,16 @@
   });
 
   window.addEventListener("wanos-render-mode-change", function (event) {
-    if (isOpen) current = event.detail && event.detail.mode === "host" ? "host-audio" : "audio";
+    if (isOpen) {
+      var host = event.detail && event.detail.mode === "host";
+      if (current === "audio" || current === "host-audio") current = host ? "host-audio" : "audio";
+      else if (current === "channel" || current.indexOf("channel-") === 0 || current === "presets") current = host ? "channel" : "presets";
+    }
     render();
   });
 
   document.querySelectorAll(".level-control input").forEach(function (input) {
-    var output = input.parentElement.querySelector("output");
+    var output = input.closest(".level-control").querySelector("output");
     function update() {
       if (output) output.value = input.value;
       input.style.setProperty("--range-fill", input.value + "%");
@@ -226,6 +232,12 @@
       var value = voiceSelect.querySelector("[data-voice-effect-value]");
       if (value && selected) value.textContent = selected.name;
     }
+    window.addEventListener("wanos-console-voice-set", function (event) {
+      if (!voiceEffects.some(function (item) { return item.id === event.detail.id; })) return;
+      selectedVoiceId = event.detail.id;
+      try { window.localStorage.setItem(voiceStorageKey, selectedVoiceId); } catch (error) {}
+      syncVoiceValue();
+    });
     function closeVoiceMenu() {
       var menu = document.querySelector(".voice-effect-popover:not(.is-closing)");
       if (menu) {
@@ -263,6 +275,7 @@
           selectedVoiceId = item.id;
           try { window.localStorage.setItem(voiceStorageKey, item.id); } catch (error) {}
           syncVoiceValue();
+          window.dispatchEvent(new CustomEvent("wanos-console-voice-change", { detail: { id: selectedVoiceId } }));
           closeVoiceMenu();
         });
         options.appendChild(option);
@@ -393,7 +406,7 @@
     if (root.classList.contains("settings-keyboard")) keyboardMode(false);
   }, true);
 
-  page.querySelectorAll(".settings-mode-switch,.settings-page-tabs,.channel-subtabs").forEach(function (strip) {
+  page.querySelectorAll(".settings-page-tabs,.channel-subtabs").forEach(function (strip) {
     var main = strip.matches(".settings-page-tabs");
     var marker = document.createElement("span");
     marker.className = "tab-glide";

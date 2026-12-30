@@ -147,16 +147,16 @@ body.settings-keyboard :is(.account-dialog,.account-dialog::backdrop,.account-ca
 
 
 #routingCards .channel-preset__current {
-  background: color-mix(in srgb,var(--preset-key) 19%,#24282f);
-  border-color: color-mix(in srgb,var(--preset-key) 36%,#ffffff12);
+  background: color-mix(in srgb,var(--preset-key) 10%,#24282f);
+  border-color: color-mix(in srgb,var(--preset-key) 20%,#ffffff12);
   box-shadow: inset 0 1px #ffffff05;
 }
 #routingCards .channel-preset__emblem { color: color-mix(in srgb,var(--preset-key) 56%,white); }
 #routingCards .channel-preset__name { color: #e1e6ed; }
 #routingCards .channel-preset__current:hover,
 #routingCards .channel-preset__current[aria-expanded="true"] {
-  background: color-mix(in srgb,var(--preset-key) 27%,#24282f);
-  border-color: color-mix(in srgb,var(--preset-key) 52%,#ffffff12);
+  background: color-mix(in srgb,var(--preset-key) 15%,#24282f);
+  border-color: color-mix(in srgb,var(--preset-key) 28%,#ffffff12);
 }
 
 #routingCards .channel-card__value { font-size: calc(var(--diameter,150px) * .30); }
@@ -323,4 +323,134 @@ body.settings-keyboard :is(.account-dialog,.account-dialog::backdrop,.account-ca
   background: color-mix(in srgb,var(--settings-accent) 8%,#11151b);
   border-color: var(--settings-accent);
   box-shadow: inset 0 0 0 1px var(--settings-accent);
+}
+
+/* Shared settings typography. Control density follows content, not window height. */
+#modulePage {
+  --type-caption: 12px;
+  --type-secondary: 13px;
+  --type-control: 14px;
+  --type-section: 16px;
+  --type-heading: 20px;
+  --type-value: 22px;
+  --body: var(--type-control);
+  --detail: var(--type-secondary);
+  --title: var(--type-section);
+}
+#modulePage .settings-page-tab,
+#modulePage .settings-mode-switch button,
+#modulePage .channel-subtab,
+#modulePage :is(.audio-toggle,.voice-select,.module-action,.game-setting-group button) {
+  font-size: var(--type-control);
+}
+#modulePage :is(.preset-choice b,.channel-preset-option__title,.channel-card__title b,
+  .level-control__name,.game-setting-group b,.voice-select b) {
+  font-size: var(--type-control);
+}
+#modulePage :is(.eq-panel__head h3,.spatial-panel__head h4,.game-equalizer__head h4,
+  .game-parametric-eq h4) { font-size: var(--type-section); }
+#modulePage :is(.preset-choice small,.channel-preset-option__description,
+  .game-setting-group small,.spatial-panel__head p,.eq-panel__head p,
+  .game-enhancement small) { font-size: var(--type-secondary); line-height: 1.45; }
+#modulePage :is(.eq-band__value,.eq-band__frequency,.game-setting-label,.spatial-map__hint) {
+  font-size: var(--type-caption);
+}
+#modulePage .module-panel--audio:not([hidden]) { padding: clamp(22px,3vw,36px); }
+#modulePage .module-panel--audio .audio-layout {
+  width: min(100%, 560px); max-width: 560px; margin: 0;
+}
+#modulePage .module-panel--audio .audio-main {
+  width: 100%; max-width: none; height: auto; margin: 0;
+  grid-template-rows: none; grid-auto-rows: auto; gap: 16px; align-content: start;
+}
+#modulePage .module-panel--audio .level-control { padding: 0 0 12px; gap: 8px 8px; }
+#modulePage .module-panel--audio .level-control--mic {
+  margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--ui-border);
+}
+#modulePage .module-panel--audio .level-control__icon svg { width: 18px; height: 18px; }
+#modulePage .module-panel--audio .level-control output { font-size: var(--type-value); line-height: 1.2; }
+#modulePage .module-panel--audio .level-control output::after { font-size: var(--type-caption); }
+#modulePage .module-panel--audio .audio-toggles { height: auto; gap: 10px; }
+#modulePage .module-panel--audio :is(.audio-toggle,.voice-select) {
+  min-height: 46px; height: auto; padding: 8px 12px; gap: 9px; border-radius: 8px;
+}
+#modulePage .module-panel--audio .audio-toggle__icon { width: 28px; height: 28px; border-radius: 7px; }
+#modulePage .module-panel--audio .audio-toggle__icon svg { width: 16px; height: 16px; }
+#modulePage .module-panel--audio .setting-switch { width: 34px; height: 20px; }
+#modulePage .module-panel--audio .setting-switch::after { width: 14px; height: 14px; }
+#modulePage .module-panel--audio [aria-checked="true"] .setting-switch::after { transform: translateX(14px); }
+@media (max-width: 560px) {
+  #modulePage .module-panel--audio:not([hidden]) { padding: 16px; }
+  #modulePage .module-panel--audio .audio-toggles { grid-template-columns: 1fr; }
+}
+
+/* Keep preset cards stationary when the pointer crosses their edges. */
+#modulePage #presetContent .preset-choice-list .preset-choice,
+#modulePage #presetContent .preset-choice-list .preset-choice:is(:hover,:active,:focus-visible) {
+  position: relative; box-sizing: border-box; height: 72px; min-height: 72px;
+  padding: 10px 12px; gap: 12px; border: 1px solid transparent;
+  border-radius: 10px; background: #ffffff03; box-shadow: none;
+  transform: none; translate: none; scale: 1;
+  transition: background-color var(--ui-feedback) ease, border-color var(--ui-feedback) ease;
+}
+#modulePage #presetContent .preset-choice-list .preset-choice.is-selected,
+#modulePage #presetContent .preset-choice-list .preset-choice.is-selected:is(:hover,:active,:focus-visible) {
+  background: color-mix(in srgb,var(--settings-accent) 9%,var(--surface));
+  border-color: color-mix(in srgb,var(--settings-accent) 28%,var(--ui-border));
+  box-shadow: none;
+}
+#modulePage #presetContent .preset-choice-list .preset-choice::before,
+#modulePage #presetContent .preset-choice-list .preset-choice::after { display: none; }
+#modulePage #presetContent .preset-choice .preset-choice__icon {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 9px;
+}
+#modulePage #presetContent .preset-choice i {
+  position: absolute; top: 9px; right: 10px; width: auto; height: auto;
+  margin: 0; overflow: visible; border: 0; transform: none;
+  color: var(--settings-focus); font: 500 11px/1.4 var(--font); font-style: normal;
+}
+#modulePage #presetContent .preset-choice > span:nth-child(2) { min-width: 0; }
+#modulePage #presetContent .preset-choice.is-selected > span:nth-child(2) { padding-top: 0; }
+#modulePage #presetContent .preset-choice:focus-visible { outline: 2px solid var(--settings-focus); outline-offset: 1px; }
+@media (hover:hover) and (pointer:fine) {
+  #modulePage #presetContent .preset-choice:not(.is-selected):hover { background: var(--control); border-color: var(--ui-border); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modulePage #presetContent .preset-choice-list .preset-choice { transition: none; }
+}
+
+/* Audio controls are grouped by the signal they affect. */
+#modulePage .module-panel--audio:not([hidden]) { padding: clamp(20px,3vw,36px); }
+#modulePage .module-panel--audio .audio-layout {
+  width: min(100%, 680px); max-width: 680px; margin: auto 0;
+}
+#modulePage .module-panel--audio .audio-main { gap: 14px; }
+#modulePage .module-panel--audio .audio-group {
+  display: grid; gap: 14px; min-width: 0; padding: 18px 20px;
+  border: 1px solid var(--ui-border); border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff06, #ffffff02);
+}
+#modulePage .audio-group__head { display: flex; align-items: center; gap: 9px; }
+#modulePage .audio-group__head h3 { margin: 0; font: 600 var(--type-section)/1.4 var(--font); color: var(--ink); }
+#modulePage .audio-group__mark {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
+  background: var(--selected); color: var(--settings-focus);
+}
+#modulePage .audio-group__mark svg { width: 17px; height: 17px; }
+#modulePage .module-panel--audio .audio-group .level-control {
+  grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; min-height: 0;
+  margin: 0; padding: 0 0 10px; border: 0;
+}
+#modulePage .audio-group .level-control__icon { display: none; }
+#modulePage .audio-group .level-control__name { grid-column: 1; grid-row: 1; color: var(--secondary); }
+#modulePage .audio-group .level-control output { grid-column: 2; grid-row: 1; }
+#modulePage .audio-group .level-control input { grid-column: 1/-1; grid-row: 2; }
+#modulePage .audio-group .level-control::after { bottom: 3px; left: 0; right: 0; height: 3px; }
+#modulePage .audio-group .audio-toggles { gap: 8px; }
+#modulePage .audio-group :is(.audio-toggle,.voice-select) {
+  min-height: 42px; padding: 6px 10px; border-radius: 8px;
+}
+@media (max-width: 560px) {
+  #modulePage .module-panel--audio:not([hidden]) { padding: 14px; }
+  #modulePage .module-panel--audio .audio-group { padding: 14px; }
 }
