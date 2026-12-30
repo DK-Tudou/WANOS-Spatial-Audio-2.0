@@ -128,6 +128,11 @@
 #routingCards .channel-card:not(.is-muted) .channel-card__bar i.is-on {
   background:var(--channel-level); box-shadow:none;
 }
+#routingCards .channel-card:not(.is-muted) .channel-card__bar i.is-on:not(:has(+ .is-on)) {
+  background:color-mix(in srgb,var(--channel-level) 52%,white);
+  box-shadow:0 0 6px color-mix(in srgb,var(--channel-level) 72%,transparent);
+}
+
 
 body:not([data-device-rgb="true"]) [data-module-target="lighting"] { display:none !important; }
 

@@ -7,16 +7,15 @@
   <meta name="description" content="WANOS 空间音频驱动首页">
   <title>WANOS · 空间音频</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=theme-3">
-  <link rel="stylesheet" href="settings.css?v=48">
+  <link rel="stylesheet" href="styles.css?v=theme-4">
+  <link rel="stylesheet" href="settings.css?v=50">
   <link rel="stylesheet" href="ui-refinement.css?v=20">
   <link rel="stylesheet" href="console-design.css?v=24">
-  <link rel="stylesheet" href="visual-system.css?v=11">
+  <link rel="stylesheet" href="visual-system.css?v=14">
   <script src="assets/vendor/three.min.js" defer></script>
   <script src="assets/vendor/GLTFLoader.js" defer></script>
   <script src="scene.js?v=13" defer></script>
-  <script src="assets/procedural-models.js?v=7" defer></script>
-  <script src="hero.js?v=40" defer></script>
+  <script src="hero.js?v=48" defer></script>
   <script src="mode.js?v=34" defer></script>
   <script src="channels.js?v=44" defer></script>
   <script src="eq-plot.js?v=3" defer></script>
@@ -236,11 +235,11 @@
             <span class="device__connection" aria-label="连接方式：蓝牙"><svg aria-hidden="true"><use href="#i-bluetooth"/></svg></span>
           </button>
 
-          <button class="device" type="button" data-device="x7" aria-pressed="false" aria-label="HP RGB 耳机，在线">
+          <button class="device" type="button" data-device="x7" aria-pressed="false" aria-label="Razer Kraken Pro，在线">
             <span class="device__index">02</span>
             <span class="device__icon"><svg aria-hidden="true"><use href="#i-headphones"/></svg></span>
             <span class="device__text">
-              <span class="device__name" title="HP RGB 耳机">HP RGB 耳机</span>
+              <span class="device__name" title="Razer Kraken Pro">Razer Kraken Pro</span>
               <span class="device__status device__status--online"><i></i>在线</span>
             </span>
             <span class="device__connection" aria-label="连接方式：2.4G"><svg aria-hidden="true"><use href="#i-wifi"/></svg></span>
@@ -256,11 +255,11 @@
             <span class="device__connection" aria-label="连接方式：蓝牙"><svg aria-hidden="true"><use href="#i-bluetooth"/></svg></span>
           </button>
 
-          <button class="device" type="button" data-device="i3" aria-pressed="false" aria-label="罗技音箱，离线">
+          <button class="device" type="button" data-device="i3" aria-pressed="false" aria-label="电脑音箱，离线">
             <span class="device__index">04</span>
             <span class="device__icon"><svg aria-hidden="true"><use href="#i-speaker"/></svg></span>
             <span class="device__text">
-              <span class="device__name" title="罗技音箱">罗技音箱</span>
+              <span class="device__name" title="电脑音箱">电脑音箱</span>
               <span class="device__status device__status--offline"><i></i>离线</span>
             </span>
             <span class="device__connection" aria-label="连接方式：USB"><svg aria-hidden="true"><use href="#i-usb"/></svg></span>
@@ -302,7 +301,7 @@
 
         <div class="hero__art">
           <div class="hero__stage" id="heroStage">
-            <img class="hero__image" id="heroImage" src="assets/device-airpods-max.png" alt="Bose QC35 头戴式耳机" width="1024" height="1024" draggable="false">
+            <img class="hero__image" id="heroImage" src="assets/preview-bose-qc35-clean.png" alt="Bose QC35 头戴式耳机" width="1024" height="1024" draggable="false">
             <canvas class="hero__canvas" id="heroCanvas" role="img" aria-label="Bose QC35 三维模型，按住鼠标或触控拖动可旋转"></canvas>
             <span class="hero__flash" aria-hidden="true"></span>
           </div>
@@ -449,12 +448,12 @@
           <div class="preset-content" id="presetContent">
             <section class="preset-choice-section" aria-label="选择预设">
               <div class="preset-choice-list" role="group" aria-label="选择耳机预设">
-                <button class="preset-choice is-selected" type="button" data-preset-id="neutral" aria-pressed="true"><span class="preset-choice__icon"><img src="assets/preset-art/neutral.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>原声</b><small data-default-caption="日常聆听">日常聆听</small></span><i>当前使用</i></button>
-                <button class="preset-choice" type="button" data-preset-id="music" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/music.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>音乐</b><small data-default-caption="饱满细节">饱满细节</small></span></button>
-                <button class="preset-choice" type="button" data-preset-id="game" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/game.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>游戏</b><small data-default-caption="定位清晰">定位清晰</small></span></button>
-                <button class="preset-choice" type="button" data-preset-id="cinema" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/cinema.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>影视</b><small data-default-caption="对白与氛围">对白与氛围</small></span></button>
-                <button class="preset-choice" type="button" data-preset-id="voice" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/voice.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>人声</b><small data-default-caption="清晰突出">清晰突出</small></span></button>
-                <button class="preset-choice" type="button" data-preset-id="bass" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/bass.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>低音</b><small data-default-caption="低频增强">低频增强</small></span></button>
+                <button class="preset-choice is-selected" type="button" data-preset-id="neutral" aria-pressed="true"><span class="preset-choice__icon"><img src="assets/preset-art/neutral-neon.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>原声</b><small data-default-caption="日常聆听">日常聆听</small></span><i>当前使用</i></button>
+                <button class="preset-choice" type="button" data-preset-id="music" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/music-neon.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>音乐</b><small data-default-caption="饱满细节">饱满细节</small></span></button>
+                <button class="preset-choice" type="button" data-preset-id="game" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/game-neon.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>游戏</b><small data-default-caption="定位清晰">定位清晰</small></span></button>
+                <button class="preset-choice" type="button" data-preset-id="cinema" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/cinema-neon.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>影视</b><small data-default-caption="对白与氛围">对白与氛围</small></span></button>
+                <button class="preset-choice" type="button" data-preset-id="voice" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/voice-neon.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>人声</b><small data-default-caption="清晰突出">清晰突出</small></span></button>
+                <button class="preset-choice" type="button" data-preset-id="bass" aria-pressed="false"><span class="preset-choice__icon"><img src="assets/preset-art/bass-neon.svg?v=2" alt="" width="48" height="48" loading="lazy"></span><span><b>低音</b><small data-default-caption="低频增强">低频增强</small></span></button>
               </div>
             </section>
             <section class="eq-panel eq-panel--parametric" aria-labelledby="parametricTitle">

@@ -577,11 +577,10 @@ body[data-space="flow"] .space__glow--b { background: radial-gradient(ellipse at
 }
 .hero__stage.is-3d .hero__canvas { opacity: 1; cursor: grab; touch-action: none; }
 .hero__stage.is-3d.is-dragging .hero__canvas { cursor: grabbing; }
-.hero__stage.is-3d .hero__image { opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
-.hero__stage.is-model-loading .hero__canvas { opacity: 0; }
-.hero__stage.is-model-loading .hero__image { opacity: 1; visibility: visible; transition: opacity .16s ease, visibility 0s; }
-body[data-device="bose"] .hero__stage.is-model-loading .hero__image { opacity: 0; visibility: hidden; }
-.hero__stage.is-fallback .hero__canvas { display: none; }
+.hero__stage.is-3d:not(.is-model-loading) .hero__image { display:none; }
+.hero__stage:is(.is-model-loading,.is-fallback) .hero__canvas { visibility:hidden; transition:none; }
+.hero__stage .hero__image[data-preview-pending] { visibility:hidden; }
+
 
 .hero__flash {
   position: absolute;

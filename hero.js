@@ -20,10 +20,10 @@
   var linkIcon = document.getElementById("linkIcon");
 
   var deviceSpecs = {
-    x7: { name: "HP RGB 耳机", alt: "HP RGB 耳机", fallback: "assets/device-x7-g2.png", link: "2.4 GHz", linkIcon: "i-wifi" },
-    soundpro: { name: "AirPods Pro", alt: "AirPods Pro 与 MagSafe 充电盒", fallback: "assets/device-soundpro-probuds.png", link: "蓝牙", linkIcon: "i-bluetooth" },
-    bose: { name: "Bose QC35", alt: "Bose QuietComfort 35 无线降噪耳机", fallback: "assets/device-x7-g2.png", link: "蓝牙", linkIcon: "i-bluetooth" },
-    i3: { name: "罗技音箱", alt: "罗技桌面音箱", fallback: "assets/device-i3-speaker.png", link: "USB", linkIcon: "i-usb" }
+    x7: { name: "Razer Kraken Pro", alt: "Razer Kraken Pro", fallback: "assets/preview-razer-kraken-pro-clean.png", link: "2.4 GHz", linkIcon: "i-wifi" },
+    soundpro: { name: "AirPods Pro", alt: "AirPods Pro 与 MagSafe 充电盒", fallback: "assets/preview-airpods-pro-clean.png", link: "蓝牙", linkIcon: "i-bluetooth" },
+    bose: { name: "Bose QC35", alt: "Bose QuietComfort 35 无线降噪耳机", fallback: "assets/preview-bose-qc35-clean.png", link: "蓝牙", linkIcon: "i-bluetooth" },
+    i3: { name: "电脑音箱", alt: "电脑音箱", fallback: "assets/preview-computer-speakers-clean.png", link: "USB", linkIcon: "i-usb" }
   };
   var deviceButtons = Array.prototype.slice.call(document.querySelectorAll(".device[data-device]"));
   var activeDevice = "bose";
@@ -45,8 +45,10 @@
     if (linkIcon) linkIcon.setAttribute("href", "#" + spec.linkIcon);
     if (heroImage) {
       heroImage.alt = spec.alt;
-      heroImage.style.display = "";
-      if (heroImage.getAttribute("src") !== spec.fallback) heroImage.src = spec.fallback;
+      if (heroImage.getAttribute("src") !== spec.fallback) {
+        heroImage.setAttribute("data-preview-pending", "");
+        heroImage.src = spec.fallback;
+      }
     }
     if (canvas) canvas.setAttribute("aria-label", spec.name + " 三维模型，按住鼠标或触控拖动可旋转");
     document.body.dataset.deviceRgb = String(id === "bose" || id === "x7");
@@ -59,17 +61,16 @@
       selectDeviceUI(btn.getAttribute("data-device"));
     });
   });
+  if (heroImage) heroImage.addEventListener("load", function () {
+    heroImage.removeAttribute("data-preview-pending");
+  });
   selectDeviceUI(activeDevice);
 
   function fallBack() {
     stage.classList.add("is-fallback");
     stage.classList.remove("is-3d", "is-model-loading", "is-dragging");
     if (art) art.classList.remove("is-3d");
-    if (heroImage) {
-      heroImage.style.display = "block";
-      heroImage.style.opacity = "1";
-      heroImage.style.visibility = "visible";
-    }
+
   }
 
   if (!window.THREE || !THREE.GLTFLoader) {
@@ -177,7 +178,7 @@
     if (nextModule === previousModule) return;
     if (isAudioModule(previousModule)) audioPose = { yaw:yaw, pitch:pitch };
     settingsScaleTarget = nextModule === "lighting" ? 0.77 : detail.open ? 0.72 : 1;
-    viewTargetYaw = nextModule === "lighting" ? 0.72 : isAudioModule(nextModule) ? audioPose.yaw : -0.26;
+    viewTargetYaw = nextModule === "lighting" ? 0.72 : isAudioModule(nextModule) ? audioPose.yaw : activeDevice === "i3" ? 0 : -0.26;
     viewTargetPitch = isAudioModule(nextModule) ? audioPose.pitch : 0.045;
     previousModule = nextModule;
     viewAnimating = true;
@@ -194,14 +195,6 @@
   var PITCH_MAX = 0.72;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-  function decodeBase64(text) {
-    var binary = atob(text);
-    var len = binary.length;
-    var bytes = new Uint8Array(len);
-    for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes.buffer;
-  }
 
   // Frame the visible silhouette from the same angle used when a device opens.
   function fitDevicePreview(group) {
@@ -264,6 +257,7 @@
   function mountModel(id) {
     var group = models[id];
     if (!group) return false;
+    stage.classList.remove("is-fallback");
     if (model === group) {
       stage.classList.remove("is-model-loading");
       renderer.render(scene, camera);
@@ -274,7 +268,7 @@
     pivot.add(model);
     modelLoaded = true;
 
-    yaw = -0.26;
+    yaw = activeDevice === "i3" ? 0 : -0.26;
     pitch = 0.045;
     velYaw = 0;
     velPitch = 0;
@@ -296,37 +290,27 @@
     return true;
   }
 
-  function buildProceduralModels() {
-    var builders = window.WANOS_PROCEDURAL_MODELS || {};
-    // Small per-model optical corrections keep unlike silhouettes close in
-    // perceived scale when a local GLB is unavailable.
-    [["x7", 1.15], ["soundpro", 1.02], ["i3", 1.03]].forEach(function (entry) {
-      var id = entry[0];
-      if (models[id] || !builders[id]) return;
-      try { models[id] = prepareGroup(builders[id](), false, entry[1]); } catch (err) { /* fall back to the default model */ }
-    });
-  }
-
   var loader = new THREE.GLTFLoader();
 
   var modelFiles = {
     bose: "bose_qc35_wireless_headphone_high_poly.glb",
-    x7: "headphones_hp.glb",
+    x7: "razer_kraken_pro.glb",
     soundpro: "airpods_pro_with_magsafe_charging_case_ios15.glb",
-    i3: "logitech_speaker.glb"
+    i3: "computer_speakers.glb"
   };
-  var modelPartCounts = { bose:5, x7:3, i3:4 };
+  var modelPartCounts = { bose:5, x7:3 };
   function loadDeviceAsset(id, onLoad, onError) {
     var url = "assets/" + modelFiles[id];
     var count = modelPartCounts[id];
     if (!count) return loader.load(url, onLoad, undefined, onError);
-    Promise.all(Array.from({ length:count }, function (_, index) {
+    var parts = Array.from({ length:count }, function (_, index) {
       return fetch(url + ".part" + index).then(function (response) {
-        if (!response.ok) throw new Error("Device model part could not load: " + response.status);
+        if (!response.ok) throw new Error("Device model part failed to load: " + response.status);
         return response.arrayBuffer();
       });
-    })).then(function (parts) {
-      return new Blob(parts).arrayBuffer();
+    });
+    Promise.all(parts).then(function (buffers) {
+      return new Blob(buffers).arrayBuffer();
     }).then(function (buffer) {
       loader.parse(buffer, "assets/", onLoad, onError);
     }).catch(onError);
@@ -334,10 +318,10 @@
   var requestedModels = new Set();
   var rgbMaterials = new Set();
   var rgbColor = new THREE.Color();
-  // The QC35 model has no emissive material, so preview RGB as a colored rim light.
-  var bosePreviewLight = new THREE.DirectionalLight(0xffffff, 0);
-  bosePreviewLight.position.set(-2, 1, 2.5);
-  scene.add(bosePreviewLight);
+  // Models without an emissive material preview RGB with colored rim light.
+  var rgbPreviewLight = new THREE.DirectionalLight(0xffffff, 0);
+  rgbPreviewLight.position.set(-2, 1, 2.5);
+  scene.add(rgbPreviewLight);
   var rgbInput = document.getElementById("lightingColorInput");
   var rgbPower = document.querySelector(".lighting-power");
   var rgbBrightness = document.querySelector(".console-brightness input");
@@ -345,16 +329,16 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function updateDeviceRgb(time) {
-    bosePreviewLight.intensity = 0;
+    rgbPreviewLight.intensity = 0;
     if (activeDevice !== "bose" && activeDevice !== "x7") return;
     rgbColor.set(rgbInput.value);
     var intensity = rgbPower.getAttribute("aria-checked") === "true" ? Number(rgbBrightness.value) / 100 : 0;
     if (rgbPreview.dataset.lightEffect === "breath" && !reduceMotion.matches) {
       intensity *= 0.25 + 0.75 * (1 - Math.cos(time * Math.PI / 2000)) / 2;
     }
-    if (activeDevice === "bose") {
-      bosePreviewLight.color.copy(rgbColor);
-      bosePreviewLight.intensity = intensity * 1.5;
+    if (activeDevice === "bose" || !rgbMaterials.size) {
+      rgbPreviewLight.color.copy(rgbColor);
+      rgbPreviewLight.intensity = intensity * 1.5;
       return;
     }
     rgbMaterials.forEach(function (material) {
@@ -374,6 +358,7 @@
           if (material && material.emissive && material.emissive.getHex() !== 0) rgbMaterials.add(material);
         });
       });
+      if (id === "i3") gltf.scene.rotation.y -= Math.PI / 2 + 0.14;
       models[id] = fitDevicePreview(prepareGroup(gltf.scene, false, 1.12));
       if (id === "i3") models[id].scale.multiplyScalar(0.82);
       if (activeDevice === id) mountModel(id);

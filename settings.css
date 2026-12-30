@@ -426,10 +426,9 @@ body[data-module="lighting"] #settingsDeviceSlot { --glow: transparent; }
 #routingCards .channel-card__bar { min-height: 0; height: 8px; margin: 0; gap: 3px; }
 #routingCards .channel-card__bar i { height: 100%; background: var(--track); box-shadow: none; }
 #routingCards .channel-card__bar i.is-on { background: var(--signal); }
-#routingCards .channel-card:is(.is-master,.is-tuning) .channel-card__bar i.is-on { background: var(--settings-accent); }
 #routingCards .channel-card.is-muted .channel-card__bar i.is-on { background: var(--track); }
 #routingCards .channel-card.is-tuning .channel-card__value,
-#routingCards .channel-card__gain:focus-visible .channel-card__value { color: var(--settings-focus); }
+#routingCards .channel-card__gain:focus-visible .channel-card__value { color: color-mix(in srgb, var(--channel-level) 72%, white); }
 #routingCards .channel-card__apps-dropzone.is-over { box-shadow: inset 0 0 0 2px var(--settings-accent); }
 #routingCards .channel-card__app i { background: var(--app-color, var(--signal)); }
 #routingCards :is(.channel-card__presets,.channel-device) {
@@ -752,11 +751,8 @@ body[data-module="lighting"] #settingsDeviceSlot { --glow: transparent; }
 @media (hover:hover) and (min-height: 820px) {
   #routingCards .channel-card:not(.is-tuning) .channel-card__gain:hover::after { opacity: 1; }
 }
-#routingCards .channel-card.is-tuning { outline: 1px solid var(--selection-line); outline-offset: -1px; }
-#routingCards .channel-card:not(.is-muted) .channel-card__bar i.is-on:not(:has(+ .is-on)) {
-  box-shadow: 0 0 7px var(--selection-line);
-  background: var(--settings-focus);
-}
+#routingCards .channel-card.is-tuning { outline: 1px solid color-mix(in srgb,var(--channel-level) 45%,transparent); outline-offset: -1px; }
+
 #modulePage :is(#parametricGraph,#gameParametricGraph) {
   background: linear-gradient(180deg,#101318,#11151a 50%,#0f1216);
   box-shadow: var(--well);
@@ -1372,3 +1368,6 @@ body[data-debug-devices="single"] .device-panel { display: none; }
 #routingCards .channel-card.is-muted :is(.channel-card__value, .channel-card__unit) {
   color: var(--secondary);
 }
+
+#routingCards .channel-card.is-tuning:not(.is-muted) .channel-card__drag,
+#routingCards .channel-card:not(.is-muted) .channel-card__gain:focus-visible { color:var(--channel-level); outline-color:var(--channel-level); }
