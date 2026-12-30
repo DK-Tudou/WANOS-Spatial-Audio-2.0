@@ -507,8 +507,15 @@
         var selected = channel.currentPreset === preset.name;
         var startsGroup = index === 0 || !!preset.custom !== !!details[index - 1].custom;
         var heading = startsGroup ? '<div class="preset-group-label">' + (preset.custom ? '自定义' : '官方推荐') + '</div>' : '';
+        var presetArt = {
+          "FPS 射击":"game", "MOBA 竞技":"music", "RPG 角色":"cinema",
+          "赛车竞速":"bass", "恐怖惊悚":"neutral", "语音清晰":"voice", "平直":"neutral"
+        };
+        var channelArt = { game:"game", cinema:"cinema", music:"music", chat:"voice", mic:"voice" };
+        var art = preset.custom ? "neutral" : (presetArt[preset.name] || channelArt[channelId] || "neutral");
         return heading + '<div class="channel-preset-option-wrap" data-channel-preset-row="' + escapeMarkup(preset.name) + '">' +
           '<button type="button" class="channel-preset-option' + (selected ? ' is-selected' : '') + '" data-channel-preset="' + escapeMarkup(preset.name) + '" aria-pressed="' + selected + '">' +
+            '<img class="channel-preset-option__icon" src="assets/preset-art/' + art + '-neon.svg?v=2" alt="" width="40" height="40">' +
             '<span class="channel-preset-option__title">' + escapeMarkup(preset.name) + '</span>' +
             '<span class="channel-preset-option__description" title="' + escapeMarkup(preset.description) + '">' + escapeMarkup(preset.description) + '</span></button>' +
           '<button type="button" class="channel-preset-option__more" data-preset-menu aria-label="' + escapeMarkup(preset.name) + '预设菜单" aria-expanded="false">···</button>' +

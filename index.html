@@ -8,16 +8,16 @@
   <title>WANOS · 空间音频</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=theme-4">
-  <link rel="stylesheet" href="settings.css?v=50">
-  <link rel="stylesheet" href="ui-refinement.css?v=20">
-  <link rel="stylesheet" href="console-design.css?v=24">
-  <link rel="stylesheet" href="visual-system.css?v=14">
+  <link rel="stylesheet" href="settings.css?v=52">
+  <link rel="stylesheet" href="ui-refinement.css?v=21">
+  <link rel="stylesheet" href="console-design.css?v=30">
+  <link rel="stylesheet" href="visual-system.css?v=24">
   <script src="assets/vendor/three.min.js" defer></script>
   <script src="assets/vendor/GLTFLoader.js" defer></script>
   <script src="scene.js?v=13" defer></script>
   <script src="hero.js?v=48" defer></script>
   <script src="mode.js?v=34" defer></script>
-  <script src="channels.js?v=44" defer></script>
+  <script src="channels.js?v=45" defer></script>
   <script src="eq-plot.js?v=3" defer></script>
   <script src="game-presets.js?v=58" defer></script>
   <script src="presets.js?v=8" defer></script>
@@ -26,9 +26,9 @@
   <script src="account.js?v=13" defer></script>
   <script src="debug-panel.js?v=12" defer></script>
   <script src="app-update.js?v=7" defer></script>
-  <script src="modules.js?v=33" defer></script>
+  <script src="modules.js?v=38" defer></script>
   <script src="lighting.js?v=2" defer></script>
-  <script src="console-design.js?v=11" defer></script>
+  <script src="console-design.js?v=12" defer></script>
 </head>
 <body data-space="field" data-mode="embedded" data-workspace-open="false" data-module="audio" data-module-open="false">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -359,7 +359,7 @@
         <div class="settings-device-slot" id="settingsDeviceSlot" aria-label="当前设备">
           <div class="device-dial" aria-hidden="true"></div>
           <div class="device-context-ring" aria-hidden="true"></div>
-          <div class="device-caption"><strong id="settingsDeviceName"></strong><span id="settingsDeviceLink"></span></div>
+          <div class="device-caption"><strong id="settingsDeviceName"></strong><span class="device-caption__connection"><svg aria-hidden="true"><use id="settingsDeviceLinkIcon" href="#i-bluetooth"/></svg><span id="settingsDeviceLink"></span></span></div>
         </div>
         <section class="module-panel module-panel--channel" data-module-page="channel" aria-labelledby="moduleChannelTitle" hidden>
           <header class="module-panel__head"><div><h2 id="moduleChannelTitle">通道</h2><p class="module-kicker">HOST CHANNELS</p></div><span class="module-device">6 个独立通道</span></header>
@@ -430,7 +430,6 @@
 
               <div class="level-control level-control--master console-slider"><span class="level-control__icon"><svg aria-hidden="true"><use href="#i-wave"/></svg></span><span class="level-control__name">主音量</span><input type="range" min="0" max="100" value="72" aria-label="主音量"><output>72</output></div>
               <div class="level-control level-control--mic console-slider"><span class="level-control__icon"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span class="level-control__name">麦克风</span><input type="range" min="0" max="100" value="58" aria-label="输入音量"><output>58</output></div>
-              <div class="console-host-only console-route"><span>输出路由</span><button type="button" class="console-button" data-console-route>管理通道 <svg aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
             </section>
             <section class="console-surface console-input">
               <div class="console-section-head"><div><h3>麦克风处理</h3></div></div>
@@ -439,7 +438,10 @@
                 <button class="audio-toggle is-on" type="button" role="switch" aria-checked="true"><span class="audio-toggle__icon"><svg aria-hidden="true"><use href="#i-noise"/></svg></span><span>AI 降噪</span><span class="setting-switch" aria-hidden="true"></span></button>
                 <button class="audio-toggle" type="button" role="switch" aria-checked="false"><span class="audio-toggle__icon"><svg aria-hidden="true"><use href="#i-headphones"/></svg></span><span>监听</span><span class="setting-switch" aria-hidden="true"></span></button>
               </div>
-              <button class="voice-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="audio-toggle__icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></span><span>变声器</span><b data-voice-effect-value>关闭</b><span class="voice-select__chevron"><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></span></button>
+              <div class="voice-effects" role="group" aria-labelledby="voiceEffectsTitle">
+                <h4 id="voiceEffectsTitle">变声器</h4>
+                <div class="voice-effects__options"></div>
+              </div>
             </section>
           </div>
         </section>
@@ -492,7 +494,7 @@
                 <span class="maintenance-icon"><svg aria-hidden="true"><use href="#i-usb"/></svg></span>
                 <div class="maintenance-copy"><h3>耳机固件</h3><span id="firmwareDeviceName">Bose QC35</span></div>
                 <strong class="maintenance-version" data-update-version aria-label="当前版本">v2.4.1</strong>
-                <button type="button" class="console-primary" disabled>更新 <svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
+                <button type="button" class="console-primary">更新 <svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
               </div>
             </section>
             <section class="console-surface console-update-main" data-firmware="receiver">
@@ -500,14 +502,14 @@
                 <span class="maintenance-icon"><svg aria-hidden="true"><use href="#i-usb"/></svg></span>
                 <div class="maintenance-copy"><h3>接收器固件</h3></div>
                 <strong class="maintenance-version" data-update-version aria-label="当前版本">v1.3.2</strong>
-                <button type="button" class="console-primary" disabled>检查更新 <svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
+                <button type="button" class="console-primary">检查更新 <svg aria-hidden="true"><use href="#i-refresh"/></svg></button>
               </div>
             </section>
             <section class="console-surface console-maintenance">
               <div class="maintenance-row">
                 <span class="maintenance-icon"><svg aria-hidden="true"><use href="#i-refresh"/></svg></span>
                 <div class="maintenance-copy"><h3>恢复出厂设置</h3><span>将当前模式的音频与灯光恢复为默认值</span></div>
-                <button class="console-button" type="button" disabled aria-label="恢复出厂设置">执行</button>
+                <button class="console-button" type="button" aria-label="恢复出厂设置">执行</button>
               </div>
             </section>
           </div>

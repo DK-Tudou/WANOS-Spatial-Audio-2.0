@@ -148,7 +148,18 @@ body[data-module-open="true"] #modulePage { transform: scale(1); }
 }
 .device-caption strong { font: 600 clamp(18px,4.2cqw,26px)/1.25 var(--font); }
 .device-caption span { color: var(--secondary); font-size: var(--detail); }
-.device-caption span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--settings-accent); margin: 0 7px 2px 0; }
+.device-caption__connection { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+.device-caption__connection svg { width:14px; height:14px; color:var(--settings-accent); }
+@property --dial-level {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --dial-idle-offset {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 .device-dial {
   display: none;
   position: absolute;
@@ -159,13 +170,27 @@ body[data-module-open="true"] #modulePage { transform: scale(1); }
   aspect-ratio: 1;
   pointer-events: none;
   border-radius: 50%;
-  background: conic-gradient(from 225deg, var(--signal) max(0deg, var(--volume-arc) - 5.4deg),
-              var(--settings-accent) 0 var(--volume-arc), var(--track) 0 270deg, transparent 0);
+  --dial-level: var(--volume-arc, 0deg);
+  --dial-travel: min(var(--dial-level), calc(270deg - var(--dial-level)));
+  --dial-visible-end: calc(var(--dial-level) + clamp(calc(-1 * var(--dial-travel)), var(--dial-idle-offset), var(--dial-travel)));
+  background: conic-gradient(from 225deg, var(--signal) max(0deg, var(--dial-visible-end) - 5.4deg),
+              var(--settings-accent) 0 var(--dial-visible-end), var(--track) 0 270deg, transparent 0);
   mask: radial-gradient(closest-side, transparent calc(100% - 9px), black calc(100% - 8px)),
         repeating-conic-gradient(from 225deg, black 0deg .5deg, transparent .5deg 2.7deg);
   mask-composite: intersect;
 }
 body:is([data-module="audio"],[data-module="host-audio"]) .device-dial { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .device-dial { transition: --dial-level 160ms ease-out; }
+  body[data-module-open="true"]:is([data-module="audio"],[data-module="host-audio"]) .device-dial {
+    animation: device-dial-idle 3.2s ease-in-out infinite;
+  }
+}
+@keyframes device-dial-idle {
+  0%, 100% { --dial-idle-offset: 0deg; }
+  25% { --dial-idle-offset: 3.2deg; }
+  75% { --dial-idle-offset: -3.2deg; }
+}
 body[data-module="lighting"] #settingsDeviceSlot { --glow: transparent; }
 
 

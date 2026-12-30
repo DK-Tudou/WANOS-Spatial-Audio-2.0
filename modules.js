@@ -73,6 +73,7 @@
       var name = document.getElementById("heroTitle").textContent;
       document.getElementById("settingsDeviceName").textContent = name;
       document.getElementById("settingsDeviceLink").textContent = document.getElementById("linkType").textContent;
+      document.getElementById("settingsDeviceLinkIcon").setAttribute("href", document.getElementById("linkIcon").getAttribute("href"));
       document.getElementById("firmwareDeviceName").textContent = name;
     }
     placeHeroStage(isOpen);
@@ -90,7 +91,9 @@
     var modeLabel = hostMode ? "主机模式" : "耳机模式";
     var nextLabel = hostMode ? "耳机模式" : "主机模式";
     modeCycle.querySelector("span").textContent = modeLabel;
-    modeCycle.setAttribute("aria-label", "当前为" + modeLabel + "，切换到" + nextLabel);
+    var modeHint = "当前为" + modeLabel + "，切换到" + nextLabel;
+    modeCycle.setAttribute("aria-label", modeHint);
+    modeCycle.title = modeHint;
     syncDialogFocus();
     panels.forEach(function (panel) {
       var active = panel.getAttribute("data-module-page") === panelKey(current);
@@ -139,7 +142,6 @@
 
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape" || !isOpen || event.defaultPrevented) return;
-    if (modulePage.querySelector('.voice-select[aria-expanded="true"]')) return;
     isOpen = false;
     render();
   });
@@ -197,7 +199,7 @@
     });
   });
 
-  var voiceSelect = document.querySelector(".voice-select");
+  var voiceSelect = document.querySelector(".voice-effects");
   if (voiceSelect) {
     var voiceEffects = [
       { id: "off", name: "关闭", icon: "power" },
@@ -228,9 +230,9 @@
       return '<svg viewBox="0 0 24 24" aria-hidden="true">' + voicePaths[type] + '</svg>';
     }
     function syncVoiceValue() {
-      var selected = voiceEffects.find(function (item) { return item.id === selectedVoiceId; });
-      var value = voiceSelect.querySelector("[data-voice-effect-value]");
-      if (value && selected) value.textContent = selected.name;
+      voiceSelect.querySelectorAll("[data-voice-id]").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.dataset.voiceId === selectedVoiceId));
+      });
     }
     window.addEventListener("wanos-console-voice-set", function (event) {
       if (!voiceEffects.some(function (item) { return item.id === event.detail.id; })) return;
@@ -238,69 +240,19 @@
       try { window.localStorage.setItem(voiceStorageKey, selectedVoiceId); } catch (error) {}
       syncVoiceValue();
     });
-    function closeVoiceMenu() {
-      var menu = document.querySelector(".voice-effect-popover:not(.is-closing)");
-      if (menu) {
-        menu.classList.add("is-closing");
-        menu.setAttribute("aria-hidden", "true");
-        menu.inert = true;
-        var removeMenu = function () {
-          if (menu.isConnected && menu.classList.contains("is-closing")) menu.remove();
-        };
-        menu.addEventListener("transitionend", function onExit(event) {
-          if (event.propertyName !== "opacity") return;
-          menu.removeEventListener("transitionend", onExit);
-          removeMenu();
-        });
-        window.setTimeout(removeMenu, 220);
-      }
-      voiceSelect.setAttribute("aria-expanded", "false");
-    }
-    function openVoiceMenu() {
-      closeVoiceMenu();
-      var menu = document.createElement("div");
-      menu.className = "voice-effect-popover";
-      menu.setAttribute("role", "listbox");
-      menu.setAttribute("aria-label", "变声器，共 7 种");
-      menu.innerHTML = '<div class="voice-effect-popover__head"><strong>变声器</strong><span>共 7 种</span></div><div class="voice-effect-popover__options"></div>';
-      var options = menu.querySelector(".voice-effect-popover__options");
-      voiceEffects.forEach(function (item) {
-        var option = document.createElement("button");
-        option.type = "button";
-        option.className = "voice-effect-option" + (item.id === selectedVoiceId ? " is-selected" : "");
-        option.setAttribute("role", "option");
-        option.setAttribute("aria-selected", String(item.id === selectedVoiceId));
-        option.innerHTML = '<span class="voice-effect-option__icon">' + voiceIcon(item.icon) + '</span><span>' + item.name + '</span><span class="voice-effect-option__check" aria-hidden="true">' + (item.id === selectedVoiceId ? "✓" : "") + '</span>';
-        option.addEventListener("click", function () {
-          selectedVoiceId = item.id;
-          try { window.localStorage.setItem(voiceStorageKey, item.id); } catch (error) {}
-          syncVoiceValue();
-          window.dispatchEvent(new CustomEvent("wanos-console-voice-change", { detail: { id: selectedVoiceId } }));
-          closeVoiceMenu();
-        });
-        options.appendChild(option);
+    var options = voiceSelect.querySelector(".voice-effects__options");
+    voiceEffects.forEach(function (item) {
+      var option = document.createElement("button");
+      option.type = "button";
+      option.dataset.voiceId = item.id;
+      option.innerHTML = '<span class="voice-effect-tile-icon">' + voiceIcon(item.icon) + '</span><span>' + item.name + '</span>';
+      option.addEventListener("click", function () {
+        selectedVoiceId = item.id;
+        try { window.localStorage.setItem(voiceStorageKey, selectedVoiceId); } catch (error) {}
+        syncVoiceValue();
+        window.dispatchEvent(new CustomEvent("wanos-console-voice-change", { detail: { id: selectedVoiceId } }));
       });
-      document.body.appendChild(menu);
-      var rect = voiceSelect.getBoundingClientRect();
-      menu.style.width = rect.width + "px";
-      var top = rect.bottom + 7;
-      var left = Math.max(12, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 12));
-      menu.style.left = left + "px";
-      menu.style.top = top + "px";
-      menu.style.maxHeight = Math.max(96, window.innerHeight - top - 12) + "px";
-      menu.style.overflowY = "auto";
-      menu.style.setProperty("--popover-origin", (rect.left + Math.min(rect.width / 2, 24) - left) + "px 0%");
-      voiceSelect.setAttribute("aria-expanded", "true");
-    }
-    voiceSelect.addEventListener("click", function () {
-      if (voiceSelect.getAttribute("aria-expanded") === "true") closeVoiceMenu();
-      else openVoiceMenu();
-    });
-    document.addEventListener("pointerdown", function (event) {
-      if (voiceSelect.getAttribute("aria-expanded") === "true" && !voiceSelect.contains(event.target) && !event.target.closest(".voice-effect-popover")) closeVoiceMenu();
-    });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") closeVoiceMenu();
+      options.appendChild(option);
     });
     syncVoiceValue();
   }

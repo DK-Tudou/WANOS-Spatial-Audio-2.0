@@ -266,7 +266,7 @@ body.settings-keyboard :is(.account-dialog,.account-dialog::backdrop,.account-ca
 }
 #routingCards .channel-card {
   padding: 14px 11px; gap: 14px;
-  grid-template-rows: 30px 38px minmax(110px,1fr) 10px 38px minmax(130px,30%);
+  grid-template-rows: 30px 38px minmax(110px,1fr) 10px 38px minmax(130px,33%);
 }
 #routingCards .channel-card__title b { font-size: 15px; }
 #routingCards .channel-card__tools { gap: 4px; }
@@ -274,7 +274,7 @@ body.settings-keyboard :is(.account-dialog,.account-dialog::backdrop,.account-ca
 #routingCards .channel-preset__name { font-size: 13px; }
 #routingCards .channel-preset__emblem { width: 20px; }
 #routingCards .channel-device__current { padding-inline: 8px; gap: 6px; }
-#routingCards .channel-card__apps { padding-top: 6px; }
+#routingCards .channel-card__apps { padding-top: 2px; }
 #routingCards .channel-card__apps-note { padding: 6px; }
 #modulePage .preset-choice-list .preset-choice { min-height: 72px; padding: 10px 12px; gap: 12px; }
 #modulePage .preset-choice-list .preset-choice .preset-choice__icon { width: 40px; height: 40px; }
