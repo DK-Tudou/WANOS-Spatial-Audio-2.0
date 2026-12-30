@@ -1,0 +1,326 @@
+/* Shared WANOS interface scale. Retains the established typefaces and palette. */
+:root {
+  --ui-text: #edf0f3;
+  --ui-muted: #aeb5bf;
+  --ui-surface: #1a1d22;
+  --ui-border: rgba(190,201,214,.13);
+  --ui-radius-control: 8px;
+  --ui-radius-panel: 16px;
+  --ui-shadow: 0 24px 72px #0006,0 1px 0 #ffffff06 inset;
+  --ease-out: cubic-bezier(.23,1,.32,1);
+  --ui-press: 120ms;
+  --ui-feedback: 160ms;
+  --ui-reveal: 220ms;
+}
+:is(.account-dialog,.account-card,.debug-panel,.utility-menu,.theme-menu,.voice-effect-popover,.preset-popover) {
+  color: var(--ui-text);
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-shadow);
+  text-rendering: optimizeLegibility;
+}
+:is(.account-dialog,.account-card,.debug-panel,.utility-menu,.voice-effect-popover,.preset-popover) {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-dialog { border-radius: 20px; padding: 32px; background: linear-gradient(150deg,#1c2026,#14171c); }
+.account-dialog:not(.app-update-required):not(.app-offline-dialog) { width: min(480px,calc(100vw - 32px)); }
+.account-dialog .account-brand { margin-bottom: 28px; font-size: 28px; }
+.account-tabs { margin-bottom: 24px; gap: 28px; }
+.account-tabs button { font-weight: 500; padding-bottom: 12px; min-height: 38px; }
+.account-form { gap: 20px; }
+.account-form > label { gap: 8px; font-size: 14px; color: #d8dde3; }
+.account-form input:not([type=checkbox]) { height: 46px; border-radius: var(--ui-radius-control); background: #ffffff04; }
+.account-form input::placeholder { color: #87929e; opacity: 1; }
+.account-password button { height: 46px; min-width: 52px; font-size: 12px; }
+.account-primary { min-height: 44px; font-size: 14px; font-weight: 600; border-radius: var(--ui-radius-control); }
+.account-close { right: 12px; top: 12px; border-radius: var(--ui-radius-control); }
+.account-footer { margin-top: 24px; padding-top: 18px; line-height: 1.7; }
+.account-message { line-height: 1.6; }
+.account-card { padding: 22px; border-radius: var(--ui-radius-panel); }
+.account-card__logout { margin-top: 20px; }
+.app-update-heading { margin-bottom: 24px; }
+.app-update-status { padding: 20px; border-radius: 12px; margin-bottom: 24px; }
+.required-intro { margin-block: 24px; }
+.required-notes ul { line-height: 1.9; }
+.app-preferences__row { min-height: 52px; padding: 12px; font-size: 14px; }
+.app-preferences__footer { line-height: 1.7; }
+.debug-panel { padding: 16px; border-radius: 14px; }
+.debug-panel summary { min-height: 40px; box-sizing: border-box; padding: 12px 0 8px; font-size: 13px; }
+.debug-panel header strong { font-size: 14px; font-weight: 600; }
+.debug-panel button { font-size: 13px; }
+.debug-panel .debug-scenarios button { line-height: 1.5; }
+.debug-toggle { border-radius: 10px; }
+.menu-heading { font-size: 13px; letter-spacing: .02em; }
+.menu-item { min-height: 40px; border-radius: var(--ui-radius-control); font-size: 14px; }
+.menu-item svg { width: 17px; height: 17px; }
+.topbar__actions { gap: 8px; }
+.topbar__actions .icon-btn { width: 34px; height: 34px; border-radius: 8px; }
+.dock { gap: 6px; }
+.dock button { min-height: 38px; border-radius: 8px; }
+#modulePage .settings-page-head { border-bottom-color: var(--ui-border); }
+#modulePage .settings-page-tab { font-size: 14px; }
+#modulePage .channel-subtab { font-size: 13px; }
+#modulePage :is(.eq-panel__head,.spatial-panel__head,.game-equalizer__head) { padding-bottom: 16px; }
+#modulePage :is(.eq-panel,.game-parametric-eq,.spatial-panel,.game-equalizer) { border-radius: 12px; }
+#modulePage .preset-choice__icon { box-shadow: 0 3px 10px #0003; }
+#modulePage .channel-preset-option__more { border-radius: 6px; }
+#modulePage .channel-preset-option__description { line-height: 1.5; }
+#routingCards .channel-device__current { border: 1px solid #ffffff08; }
+#routingCards .channel-card__app { border-radius: 5px; line-height: 1.5; }
+:is(.account-dialog,.account-card,.debug-panel) button,
+:is(.account-dialog,#presetSaveModal) input,
+:is(.menu-item,.icon-btn,.dock button) {
+  transition: background-color var(--ui-feedback) ease,border-color var(--ui-feedback) ease,color var(--ui-feedback) ease,box-shadow var(--ui-feedback) ease;
+}
+:is(.account-dialog,.account-card,.debug-panel) button:active:not(:disabled) { transition-duration: var(--ui-press); }
+.account-dialog input:focus { border-color: color-mix(in srgb,var(--settings-accent) 65%,#728091); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb,var(--settings-accent) 10%,transparent); }
+.account-dialog input[aria-invalid=true]:focus { border-color: #c97373; box-shadow: 0 0 0 3px #c9737315; }
+:is(.account-dialog,.account-card,.debug-panel,.topbar) button:focus-visible { outline: 2px solid var(--settings-focus); outline-offset: 3px; }
+@media(hover:hover) and (pointer:fine) {
+  .account-close:hover { background: #ffffff09; color: #fff; }
+  .account-link:hover { color: var(--ui-text); }
+  .debug-toggle:hover { box-shadow: 0 4px 20px #0005,inset 0 0 0 1px #ffffff0a; }
+}
+/* Native dialog transitions preserve top-layer focus and interrupt safely. */
+@supports (transition-behavior: allow-discrete) {
+  .account-dialog:not(.app-offline-dialog) {
+    opacity: 0; transform: none;
+    transition: opacity 180ms var(--ease-out),transform var(--ui-reveal) var(--ease-out),display 220ms allow-discrete,overlay 220ms allow-discrete;
+  }
+  .account-dialog[open]:not(.app-offline-dialog) { opacity: 1; transform: none; }
+  @starting-style { .account-dialog[open]:not(.app-offline-dialog) { opacity: 0; transform: none; } }
+  .account-dialog::backdrop {
+    opacity: 0; transition: opacity 180ms ease,display 220ms allow-discrete,overlay 220ms allow-discrete;
+  }
+  .account-dialog[open]::backdrop { opacity: 1; }
+  @starting-style { .account-dialog[open]::backdrop { opacity: 0; } }
+}
+@media(max-width:600px) {
+  .account-dialog { padding: 26px 22px; max-height: calc(100dvh - 24px); }
+  .account-brand { margin-bottom: 24px; }
+  .account-form { gap: 18px; }
+  .required-steps { gap: 8px; font-size: 12px; }
+  .required-steps > span { gap: 6px; }
+  .required-steps i { width: 27px; height: 27px; }
+  .topbar__actions { gap: 3px; }
+  .debug-toggle { right: 16px; bottom: 16px; }
+  .debug-panel { right: 16px; bottom: 66px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .account-dialog,.account-dialog::backdrop,.debug-panel,.account-scan-check { transition: none!important; animation: none!important; }
+}
+body.settings-keyboard :is(.account-dialog,.account-dialog::backdrop,.account-card,.debug-panel,.app-update-toast) {
+  transition: none!important; animation: none!important;
+}
+
+@supports (transition-behavior: allow-discrete) {
+  :is(.account-card,.debug-panel,.menu-panel) {
+    animation: none;
+    opacity: 1;
+    transition: opacity 150ms var(--ease-out),display 150ms allow-discrete;
+  }
+  :is(.account-card,.debug-panel,.menu-panel)[hidden] { opacity: 0; }
+  @starting-style { :is(.account-card,.debug-panel,.menu-panel):not([hidden]) { opacity: 0; } }
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(.account-card,.debug-panel,.menu-panel) { transition: none!important; }
+}
+
+/* Separate channel controls into a compact header, gain stage and routing area. */
+#routingCards { gap: 14px; }
+#routingCards .channel-card {
+  padding: 20px 16px;
+  gap: 16px;
+  grid-template-rows: 32px 40px minmax(124px,1fr) 12px 42px minmax(140px,32%);
+}
+#routingCards .channel-card__gain { --diameter: min(80cqw,23cqh); }
+#routingCards .channel-card__bar { align-self: center; height: 6px; gap: 4px; }
+#routingCards .channel-card__apps { padding-top: 8px; }
+#routingCards .channel-card__apps-label { margin-bottom: 10px; }
+#routingCards .channel-card__apps-dropzone { border: 1px solid #ffffff05; background: #0000000c; box-shadow: none; }
+#routingCards .channel-card__apps-note { padding: 10px; font-size: 12px; line-height: 1.6; }
+@media(max-width:1150px){
+  #routingCards { gap: 10px; }
+  #routingCards .channel-card { padding: 16px 11px; gap: 14px; grid-template-rows: 30px 38px minmax(100px,1fr) 10px 40px minmax(120px,30%); }
+}
+
+
+#routingCards .channel-preset__current {
+  background: color-mix(in srgb,var(--preset-key) 19%,#24282f);
+  border-color: color-mix(in srgb,var(--preset-key) 36%,#ffffff12);
+  box-shadow: inset 0 1px #ffffff05;
+}
+#routingCards .channel-preset__emblem { color: color-mix(in srgb,var(--preset-key) 56%,white); }
+#routingCards .channel-preset__name { color: #e1e6ed; }
+#routingCards .channel-preset__current:hover,
+#routingCards .channel-preset__current[aria-expanded="true"] {
+  background: color-mix(in srgb,var(--preset-key) 27%,#24282f);
+  border-color: color-mix(in srgb,var(--preset-key) 52%,#ffffff12);
+}
+
+#routingCards .channel-card__value { font-size: calc(var(--diameter,150px) * .30); }
+#routingCards .channel-card__unit { font-size: 17px; }
+
+#modulePage .preset-choice-list { gap: 10px; padding: 2px; }
+#modulePage .preset-choice-list .preset-choice,
+#modulePage .preset-choice-list .preset-choice:not(.is-selected,:hover) {
+  min-height: 78px; padding: 12px 14px; gap: 14px;
+  border: 1px solid transparent; border-radius: 13px;
+  background: #ffffff03; box-shadow: none;
+}
+#modulePage .preset-choice-list .preset-choice.is-selected {
+  background: color-mix(in srgb,var(--settings-accent) 7%,#24282f);
+  border-color: color-mix(in srgb,var(--settings-accent) 18%,#ffffff0a);
+  box-shadow: none;
+}
+#modulePage .preset-choice-list .preset-choice::before,
+#modulePage .preset-choice-list .preset-choice::after { display: none; }
+#modulePage .preset-choice-list .preset-choice b { color: var(--ink); font-size: 15px; font-weight: 600; }
+#modulePage .preset-choice-list .preset-choice small { margin-top: 5px; }
+#modulePage .preset-choice-list .preset-choice .preset-choice__icon { border: 0; border-radius: 11px; box-shadow: none; width: 44px; height: 44px; }
+@media(hover:hover) and (pointer:fine){
+  #modulePage .preset-choice-list .preset-choice:not(.is-selected):hover { background: #ffffff07; border-color: #ffffff08; box-shadow: none; }
+}
+@media(max-width:840px){#modulePage .preset-choice-list .preset-choice { min-height: 70px; padding: 10px; }}
+
+/* Detail pass: space follows groups, not individual decorative borders. */
+
+#modulePage .channel-subtabs { gap: 10px; }
+#routingCards { gap: 16px; }
+#routingCards .channel-card { padding: 22px 18px; border-radius: 13px; gap: 18px; }
+#routingCards .channel-card__tools { gap: 7px; }
+#routingCards .channel-card__tool { background: #ffffff05; border: 1px solid #ffffff06; }
+#routingCards .channel-card__apps { padding-top: 12px; }
+#routingCards .channel-card__apps-label { margin-bottom: 12px; color: var(--secondary); }
+#routingCards .channel-card__apps-dropzone { background: #00000008; border-color: transparent; }
+#routingCards .channel-card__app-list { gap: 7px; align-content: start; }
+#routingCards .channel-card__app { padding: 5px 7px; background: #ffffff06; border: 1px solid #ffffff04; }
+#routingCards .channel-device__current { background: #ffffff04; border-color: #ffffff08; }
+#modulePage #presetContent { column-gap: 26px; row-gap: 24px; }
+#modulePage #gamePresetDetail { column-gap: 26px; }
+#modulePage #gamePresetEditor { gap: 24px; }
+#modulePage .preset-choice-list { gap: 12px; }
+#modulePage .preset-choice-list .preset-choice { min-height: 82px; padding: 14px 16px; }
+#modulePage .preset-choice-list .preset-choice:not(.is-selected,:hover) { background: transparent; }
+#modulePage .preset-choice-list .preset-choice small { font-weight: 400; color: #9fa9b5; }
+#modulePage :is(.eq-panel,.spatial-panel,.game-parametric-eq,.game-equalizer) {
+  border: 1px solid #ffffff08;
+  box-shadow: inset 0 1px #ffffff03;
+  background: linear-gradient(145deg,#1b1e23,#171a1f);
+}
+#modulePage :is(.eq-panel__head,.spatial-panel__head,.game-equalizer__head) { margin-bottom: 18px; border-bottom-color: #ffffff09; }
+#modulePage :is(.eq-panel__head,.spatial-panel__head) p { line-height: 1.6; }
+#gamePresetEditor .spatial-controls { gap: 24px; padding-block: 12px; }
+#gamePresetEditor .game-setting-group { gap: 10px; }
+#gamePresetEditor .game-setting-group button { padding: 14px; min-height: 72px; background: #ffffff03; }
+#gamePresetEditor .game-setting-group button small { font-weight: 400; line-height: 1.5; }
+#gamePresetEditor .game-setting-group button.is-selected { background: var(--active); }
+#modulePage .audio-main { gap: 28px; }
+#modulePage .audio-toggles { gap: 16px; }
+#modulePage .update-content { gap: 16px; }
+#modulePage :is(.eq-graph__footer,.game-parametric-footer) { padding-top: 14px; padding-bottom: 10px; }
+:is(.preset-popover,.voice-effect-popover) { border-radius: 12px; padding: 10px; }
+.preset-popover__option { min-height: 38px; border-radius: 7px; }
+@media(max-width:1150px) {
+  #routingCards { gap: 10px; }
+  #routingCards .channel-card { padding: 16px 11px; gap: 14px; }
+  #modulePage #presetContent,#modulePage #gamePresetDetail { column-gap: 16px; }
+  #gamePresetEditor .spatial-controls { gap: 18px; }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body:not(.settings-keyboard) :is(.account-primary,.account-card__logout,.debug-scenarios button,.debug-device-scenes button) {
+    transition: background-color 160ms ease,border-color 160ms ease,transform 120ms var(--ease-out);
+  }
+  body:not(.settings-keyboard) :is(.account-primary,.account-card__logout,.debug-scenarios button,.debug-device-scenes button):active:not(:disabled) { transform: scale(.985); }
+}
+
+/* Fit the existing window with deliberate content widths. */
+#modulePage #presetContent { column-gap: 24px; row-gap: 20px; }
+#modulePage #gamePresetDetail { column-gap: 24px; }
+#modulePage #gamePresetEditor { gap: 20px; }
+#modulePage :is(.eq-panel,.game-parametric-eq,.game-equalizer) { padding: 20px; }
+#modulePage :is(.eq-graph,.game-parametric-graph) { max-width: 980px; margin-inline: auto; }
+#modulePage .game-eq-regions { max-width: 930px; }
+#gamePresetEditor .spatial-controls { width: 100%; max-width: 640px; justify-self: start; gap: 20px; padding-block: 8px; }
+#gamePresetEditor .game-setting-group button { min-height: 62px; padding: 11px 12px; }
+#gamePresetEditor .spatial-panel__body { column-gap: 24px; }
+#modulePage .audio-main { max-width: 760px; gap: 24px; }
+#modulePage :is(.eq-panel__head,.spatial-panel__head,.game-equalizer__head) { margin-bottom: 14px; padding-bottom: 14px; }
+#modulePage .preset-choice-list .preset-choice { min-height: 76px; padding: 12px 14px; }
+@media(max-width:1150px){
+  #modulePage :is(.eq-panel,.game-parametric-eq,.game-equalizer) { padding: 16px; }
+  #gamePresetEditor .spatial-controls { gap: 16px; }
+}
+
+/* Desktop baseline is 1440 × 900; settings keep a comfortable outer frame. */
+#modulePage {
+  width: min(1280px,calc(100vw - 96px));
+  --window-height: min(720px,calc(100svh - 120px));
+  --bar: 64px; --inset: 20px; --pad: 20px; --rail: 210px; --space: 16px;
+}
+#modulePage .settings-page-head { height: var(--bar); }
+#modulePage #routingCards {
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 10px;
+}
+#routingCards .channel-card {
+  padding: 14px 11px; gap: 14px;
+  grid-template-rows: 30px 38px minmax(110px,1fr) 10px 38px minmax(130px,30%);
+}
+#routingCards .channel-card__title b { font-size: 15px; }
+#routingCards .channel-card__tools { gap: 4px; }
+#routingCards .channel-preset__current { padding-inline: 8px; gap: 6px; }
+#routingCards .channel-preset__name { font-size: 13px; }
+#routingCards .channel-preset__emblem { width: 20px; }
+#routingCards .channel-device__current { padding-inline: 8px; gap: 6px; }
+#routingCards .channel-card__apps { padding-top: 6px; }
+#routingCards .channel-card__apps-note { padding: 6px; }
+#modulePage .preset-choice-list .preset-choice { min-height: 72px; padding: 10px 12px; gap: 12px; }
+#modulePage .preset-choice-list .preset-choice .preset-choice__icon { width: 40px; height: 40px; }
+#modulePage #presetContent,#modulePage #gamePresetDetail { column-gap: 18px; }
+#modulePage :is(.eq-panel,.game-parametric-eq,.game-equalizer) { padding: 16px; }
+#gamePresetEditor .spatial-controls { max-width: 560px; gap: 16px; }
+#gamePresetEditor .game-setting-group button { padding: 10px; min-height: 58px; }
+#gamePresetEditor .spatial-panel__body { column-gap: 18px; }
+
+#modulePage #gamePresetOptions .channel-preset-option__description {
+  display: block; min-width: 0; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* One surface and one inset for the spatial editor. */
+#modulePage .game-preset-editor__spatial { padding: 22px; overflow: hidden; }
+#modulePage .game-preset-editor__spatial > .spatial-panel {
+  min-width: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none;
+}
+#gamePresetEditor .spatial-panel__body {
+  grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
+  gap: 24px; min-width: 0;
+}
+#gamePresetEditor .spatial-controls { min-width: 0; width: 100%; max-width: none; padding: 8px 0; }
+#gamePresetEditor .game-setting-group { min-width: 0; }
+#gamePresetEditor :is(.game-segmented,.game-choice-list,.game-size-list) { min-width: 0; }
+#gamePresetEditor .game-setting-group button { min-width: 0; }
+#gamePresetEditor .game-setting-group button small { overflow-wrap: anywhere; }
+@media(max-width:1000px){
+  #gamePresetEditor .spatial-panel__body { grid-template-columns: minmax(0,1fr); }
+}
+
+#modulePage #gamePresetOptions .channel-preset-option { padding-right: 10px; }
+#modulePage #gamePresetOptions .channel-preset-option__title { padding-right: 20px; }
+#modulePage #gamePresetOptions .channel-preset-option__description { width: 100%; max-width: none; }
+
+#routingCards .channel-card__apps-dropzone {
+  background: #11151b;
+  border: 1px solid rgba(190,201,214,.14);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 3px #00000018;
+}
+#routingCards .channel-card__apps-note { color: #aeb8c5; }
+#routingCards .channel-card__apps-dropzone.is-over {
+  background: color-mix(in srgb,var(--settings-accent) 8%,#11151b);
+  border-color: var(--settings-accent);
+  box-shadow: inset 0 0 0 1px var(--settings-accent);
+}

@@ -1,0 +1,525 @@
+/* =========================================================
+   WANOS — 3D hero
+   A real glTF AirPods Max model in the centre of the screen.
+   Hold and drag to rotate it; release to let it settle with
+   a little inertia. Before the model is ready (or when WebGL
+   is unavailable) the original 2D cut-out remains in place.
+   Model: "Airpods max" by Mr.Philin, CC BY 4.0 — see
+   assets/airpods-max-LICENSE.txt.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("heroStage");
+  var canvas = document.getElementById("heroCanvas");
+  if (!stage || !canvas) return;
+  var art = stage.closest(".hero__art");
+  var heroTitle = document.getElementById("heroTitle");
+  var heroImage = document.getElementById("heroImage");
+  var linkType = document.getElementById("linkType");
+  var linkIcon = document.getElementById("linkIcon");
+
+  var deviceSpecs = {
+    airpods: { name: "Apple AirPods Max", alt: "Apple AirPods Max 头戴式耳机", fallback: "assets/device-airpods-max.png", link: "蓝牙", linkIcon: "i-bluetooth" },
+    x7: { name: "X7 Elite", alt: "Redgear Comet 7.1 RGB 电竞耳机", fallback: "assets/device-x7-g2.png", link: "2.4 GHz", linkIcon: "i-wifi" },
+    soundpro: { name: "Sound PRO", alt: "AirPods Pro 与 MagSafe 充电盒", fallback: "assets/device-soundpro-probuds.png", link: "蓝牙", linkIcon: "i-bluetooth" },
+    bose: { name: "Bose QC35", alt: "Bose QuietComfort 35 无线降噪耳机", fallback: "assets/device-x7-g2.png", link: "蓝牙", linkIcon: "i-bluetooth" },
+    i3: { name: "i3 PRO", alt: "Razer Nommo 桌面音箱", fallback: "assets/device-i3-speaker.png", link: "USB", linkIcon: "i-usb" }
+  };
+  var deviceButtons = Array.prototype.slice.call(document.querySelectorAll(".device[data-device]"));
+  var activeDevice = "airpods";
+  var setModelForDevice = null;
+
+  function selectDeviceUI(id) {
+    if (!deviceSpecs[id]) return;
+    if (stage.classList.contains("is-3d")) stage.classList.add("is-model-loading");
+    activeDevice = id;
+    document.body.setAttribute("data-device", id);
+    deviceButtons.forEach(function (btn) {
+      var on = btn.getAttribute("data-device") === id;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var spec = deviceSpecs[id];
+    if (heroTitle) heroTitle.textContent = spec.name;
+    if (linkType) linkType.textContent = spec.link;
+    if (linkIcon) linkIcon.setAttribute("href", "#" + spec.linkIcon);
+    if (heroImage) {
+      heroImage.alt = spec.alt;
+      heroImage.style.display = "";
+      if (heroImage.getAttribute("src") !== spec.fallback) heroImage.src = spec.fallback;
+    }
+    if (canvas) canvas.setAttribute("aria-label", spec.name + " 三维模型，按住鼠标或触控拖动可旋转");
+    if (setModelForDevice) setModelForDevice(id);
+  }
+
+  deviceButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      selectDeviceUI(btn.getAttribute("data-device"));
+    });
+  });
+  selectDeviceUI(activeDevice);
+
+  function fallBack() {
+    stage.classList.add("is-fallback");
+    stage.classList.remove("is-3d", "is-model-loading", "is-dragging");
+    if (art) art.classList.remove("is-3d");
+    if (heroImage) {
+      heroImage.style.display = "block";
+      heroImage.style.opacity = "1";
+      heroImage.style.visibility = "visible";
+    }
+  }
+
+  if (!window.THREE || !THREE.GLTFLoader) {
+    fallBack();
+    return;
+  }
+
+  var prefersReduced = false;
+  try { prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (err) { /* no-op */ }
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+  } catch (err) {
+    fallBack();
+    return;
+  }
+
+  renderer.setClearColor(0x000000, 0);
+  if ("outputColorSpace" in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.03;
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(30, 1.3, 0.1, 30);
+  camera.position.set(0, 0.03, 5.2);
+  camera.lookAt(0, 0.04, 0);
+
+  // Neutral studio light keeps each product finish clean across themes.
+  scene.add(new THREE.HemisphereLight(0xeff5ff, 0x151920, 1.5));
+
+  var key = new THREE.DirectionalLight(0xffffff, 2.75);
+  key.position.set(2.7, 4.4, 5.0);
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xd5e1ee, 1.12);
+  rim.position.set(-3.5, 2.7, -3.5);
+  scene.add(rim);
+
+  var coolRim = new THREE.DirectionalLight(0xc3d1ea, 1.12);
+  coolRim.position.set(3.6, 1.8, -3.0);
+  scene.add(coolRim);
+
+  var fill = new THREE.DirectionalLight(0xd8e1ee, 1.05);
+  fill.position.set(-4.2, -1.0, 3.6);
+  scene.add(fill);
+
+  var bounce = new THREE.DirectionalLight(0x8fffc0, 0.12);
+  bounce.position.set(1.2, -3.3, -2.0);
+  scene.add(bounce);
+
+  var activeLightTheme = "";
+  var themeLightColors = {
+    green: "#80f397",
+    cyan: "#55d8f2",
+    purple: "#b487ff",
+    red: "#ff4d64"
+  };
+  var neutralRim = new THREE.Color("#d5e1ee");
+  var neutralCoolRim = new THREE.Color("#c3d1ea");
+
+  function syncThemeLighting() {
+    var theme = document.body.getAttribute("data-theme") || "green";
+    if (theme === activeLightTheme) return;
+    var accent = themeLightColors[theme] || themeLightColors.green;
+    var tint = new THREE.Color(accent);
+    bounce.color.copy(tint);
+    rim.color.copy(tint).lerp(neutralRim, 0.58);
+    coolRim.color.copy(tint).lerp(neutralCoolRim, 0.72);
+    activeLightTheme = theme;
+  }
+
+  var pivot = new THREE.Group();
+  pivot.rotation.order = "YXZ";
+  scene.add(pivot);
+
+  var model = null;
+  var modelLoaded = false;
+  var models = {};
+  var x7ModelRequested = false;
+  var dragging = false;
+  var interacted = false;
+  var lastX = 0;
+  var lastY = 0;
+  var lastT = 0;
+  var yaw = -0.26;
+  var pitch = 0.045;
+  var velYaw = 0;
+  var velPitch = 0;
+  var viewTargetYaw = yaw;
+  var viewTargetPitch = pitch;
+  var viewAnimating = false;
+  var hostMix = 0;
+  function setSettingsScale(open) {
+    pivot.scale.setScalar(open ? 0.72 : 1);
+    if (modelLoaded) renderer.render(scene, camera);
+  }
+  window.addEventListener("wanos-module-open-change", function (event) {
+    var detail = event.detail || {};
+    setSettingsScale(Boolean(detail.open));
+    viewTargetYaw = detail.open && detail.module === "lighting" ? 0.72 : -0.26;
+    viewTargetPitch = 0.045;
+    viewAnimating = true;
+    interacted = true;
+    velYaw = 0;
+    velPitch = 0;
+    if (prefersReduced) {
+      yaw = viewTargetYaw;
+      pitch = viewTargetPitch;
+      viewAnimating = false;
+    }
+  });
+  var PITCH_MIN = -0.62;
+  var PITCH_MAX = 0.72;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function decodeBase64(text) {
+    var binary = atob(text);
+    var len = binary.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function prepareGroup(root, tint, fit) {
+    var box = new THREE.Box3().setFromObject(root);
+    var size = box.getSize(new THREE.Vector3());
+    var center = box.getCenter(new THREE.Vector3());
+    var maxDim = Math.max(size.x, size.y, size.z) || 1;
+    var scale = (2.5 / maxDim) * (fit || 1);
+
+    var centered = new THREE.Group();
+    centered.add(root);
+    root.position.sub(center);
+    centered.scale.setScalar(scale);
+
+    root.traverse(function (node) {
+      if (!node.isMesh) return;
+      node.frustumCulled = false;
+      var materials = Array.isArray(node.material) ? node.material : [node.material];
+      materials.forEach(function (mat) {
+        if (!mat) return;
+        if (tint && mat.color) mat.color.multiply(new THREE.Color("#dce6ff"));
+        if (mat.map) mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        mat.needsUpdate = true;
+      });
+    });
+
+    return centered;
+  }
+
+  function mountModel(id) {
+    var group = models[id];
+    if (!group) return false;
+    if (model === group) {
+      stage.classList.remove("is-model-loading");
+      renderer.render(scene, camera);
+      return true;
+    }
+    if (model && model.parent) model.parent.remove(model);
+    model = group;
+    pivot.add(model);
+    modelLoaded = true;
+
+    yaw = -0.26;
+    pitch = 0.045;
+    velYaw = 0;
+    velPitch = 0;
+    interacted = false;
+    pivot.rotation.set(pitch, yaw, 0);
+    pivot.position.y = 0;
+    model.updateWorldMatrix(true, false);
+    camera.updateMatrixWorld();
+
+    resize();
+    renderer.render(scene, camera);
+    stage.classList.remove("is-model-loading");
+    if (!stage.classList.contains("is-3d")) {
+      window.requestAnimationFrame(function () {
+        stage.classList.add("is-3d");
+        if (art) art.classList.add("is-3d");
+      });
+    }
+    return true;
+  }
+
+  function buildProceduralModels() {
+    var builders = window.WANOS_PROCEDURAL_MODELS || {};
+    // Small per-model optical corrections keep unlike silhouettes close in
+    // perceived scale when a local GLB is unavailable.
+    [["x7", 1.15], ["soundpro", 1.02], ["i3", 1.03]].forEach(function (entry) {
+      var id = entry[0];
+      if (models[id] || !builders[id]) return;
+      try { models[id] = prepareGroup(builders[id](), false, entry[1]); } catch (err) { /* fall back to the default model */ }
+    });
+  }
+
+  var loader = new THREE.GLTFLoader();
+
+  function loadModel() {
+    loadPublishedModel("assets/airpods-max.glb", function(gltf) {
+      models.airpods = prepareGroup(gltf.scene, false, 1.12);
+      if (activeDevice === "airpods") mountModel("airpods");
+    }, undefined, fallBack);
+  }
+
+  function loadI3Model() {
+    loadPublishedModel("assets/razer-nommo-speakers.glb", function (gltf) {
+      try {
+        // Turn both speaker fronts toward the camera while keeping the asset's Y-up orientation.
+        var oriented = new THREE.Group();
+        oriented.rotation.y = Math.PI / 2;
+        oriented.add(gltf.scene);
+        gltf.scene.traverse(function (node) {
+          if (!node.isMesh) return;
+          var materials = Array.isArray(node.material) ? node.material : [node.material];
+          materials.forEach(function (mat) {
+            if (!mat || mat.map || !mat.color) return;
+            if (mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08) {
+              mat.color.set(0x30343c);
+              mat.metalness = 0.48;
+              mat.roughness = 0.34;
+              mat.needsUpdate = true;
+            }
+          });
+        });
+        models.i3 = prepareGroup(oriented, false, 1.12);
+        if (activeDevice === "i3") mountModel("i3");
+      } catch (err) { /* keep the procedural speaker fallback */ }
+    }, undefined, function () { /* keep the procedural speaker fallback */ });
+  }
+
+  var publishedParts = {"assets/redgear-comet-7-1.glb": ["assets/redgear-comet-7-1.glb.part0", "assets/redgear-comet-7-1.glb.part1", "assets/redgear-comet-7-1.glb.part2", "assets/redgear-comet-7-1.glb.part3", "assets/redgear-comet-7-1.glb.part4", "assets/redgear-comet-7-1.glb.part5"], "assets/airpods-max.glb": ["assets/airpods-max.glb.part0", "assets/airpods-max.glb.part1"]};
+  function loadPublishedModel(url, onLoad, onProgress, onError) {
+    if (!publishedParts[url]) return loader.load(url,onLoad,onProgress,onError);
+    Promise.all(publishedParts[url].map(function(part){return fetch(part).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})})).then(function(parts){return new Blob(parts).arrayBuffer()}).then(function(data){loader.parse(data,'assets/',onLoad,onError)}).catch(function(error){if(onError)onError(error)});
+  }
+  function loadBoseModel() {
+    loadPublishedModel("assets/bose-qc35-wireless.glb", function (gltf) {
+      try {
+        models.bose = prepareGroup(gltf.scene, false, 1.12);
+        if (activeDevice === "bose") mountModel("bose");
+      } catch (err) { /* keep the headset fallback image */ }
+    }, undefined, function () { /* keep the headset fallback image */ });
+  }
+
+  function loadSoundProModel() {
+    loadPublishedModel("assets/airpods-pro-magsafe.glb", function (gltf) {
+      try {
+        models.soundpro = prepareGroup(gltf.scene, false, 1.02);
+        if (activeDevice === "soundpro") mountModel("soundpro");
+      } catch (err) { /* keep the procedural earbuds and case fallback */ }
+    }, undefined, function () { /* keep the procedural earbuds and case fallback */ });
+  }
+
+  function loadX7Model() {
+    if (x7ModelRequested) return;
+    x7ModelRequested = true;
+    loadPublishedModel("assets/redgear-comet-7-1.glb", function (gltf) {
+      try {
+        var oriented = new THREE.Group();
+        oriented.rotation.y = Math.PI / 2;
+        oriented.add(gltf.scene);
+        gltf.scene.traverse(function (node) {
+          if (!node.isMesh) return;
+          var materials = Array.isArray(node.material) ? node.material : [node.material];
+          materials.forEach(function (mat) {
+            if (!mat || mat.map || !mat.color) return;
+            if (mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08) {
+              mat.color.set(0x292d35);
+              mat.metalness = Math.min(mat.metalness || 0, 0.48);
+              mat.roughness = Math.max(mat.roughness || 0.3, 0.34);
+              mat.needsUpdate = true;
+            }
+          });
+        });
+        models.x7 = prepareGroup(oriented, false, 1.25);
+        if (activeDevice === "x7") mountModel("x7");
+      } catch (err) { /* keep the procedural headset fallback */ }
+    }, undefined, function () { /* keep the procedural headset fallback */ });
+  }
+
+  setModelForDevice = function (id) {
+    if (models[id]) mountModel(id);
+    if (id === "x7") loadX7Model();
+  };
+
+  buildProceduralModels();
+  loadModel();
+  loadBoseModel();
+  loadI3Model();
+  loadSoundProModel();
+
+  /* ---------- viewport ---------- */
+  function resize() {
+    var w = stage.clientWidth || 0;
+    var h = stage.clientHeight || 0;
+    if (!w || !h) return;
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (modelLoaded) renderer.render(scene, camera);
+  }
+  window.addEventListener("resize", resize, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+  resize();
+
+  /* ---------- hold + drag to rotate ---------- */
+  function onPointerDown(e) {
+    if (!modelLoaded) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragging = true;
+    viewAnimating = false;
+    interacted = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    lastT = performance.now();
+    velYaw = 0;
+    velPitch = 0;
+    stage.classList.add("is-dragging");
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* no-op */ }
+    e.preventDefault();
+  }
+
+  function onPointerMove(e) {
+    if (!dragging) return;
+    var now = performance.now();
+    var dt = Math.max(0.008, (now - lastT) / 1000);
+    var dx = e.clientX - lastX;
+    var dy = e.clientY - lastY;
+    if (!dx && !dy) return;
+
+    var dYaw = dx * 0.0064;
+    var dPitch = dy * 0.0038;
+    yaw += dYaw;
+    pitch = clamp(pitch + dPitch, PITCH_MIN, PITCH_MAX);
+    velYaw = clamp(dYaw / dt * 0.65, -4.5, 4.5);
+    velPitch = clamp(dPitch / dt * 0.65, -3.0, 3.0);
+    lastX = e.clientX;
+    lastY = e.clientY;
+    lastT = now;
+
+    // keep the background camera still while the object is being inspected
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove("is-dragging");
+    if (performance.now() - lastT > 90) {
+      velYaw = 0;
+      velPitch = 0;
+    }
+    if (e && e.pointerId != null) {
+      try {
+        if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch (err) { /* no-op */ }
+    }
+    if (e) e.stopPropagation();
+  }
+
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("lostpointercapture", endDrag);
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+
+  /* ---------- render loop ---------- */
+  var lastFrame = performance.now();
+
+  function frame(now) {
+    window.requestAnimationFrame(frame);
+    if (!modelLoaded) return;
+
+    syncThemeLighting();
+
+    var dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    if (dt < 0) dt = 0;
+
+    // Host mode adds a restrained rim-light wave; theme tint stays synchronized in both modes.
+    var hostTarget = document.body.getAttribute("data-mode") === "host" ? 1 : 0;
+    var auraFactor = hostTarget ? 0.3 : 0;
+    hostMix += (auraFactor - hostMix) * (1 - Math.exp(-dt * 4.5));
+    rim.intensity = 1.7 + hostMix * 2.0;
+    coolRim.intensity = 1.65 - hostMix * 0.35;
+    bounce.intensity = 0.42 + hostMix * 1.05;
+    key.intensity = 3.05 + hostMix * 0.15;
+
+    if (!dragging) {
+      if (viewAnimating) {
+        var yawDelta = viewTargetYaw - yaw;
+        while (yawDelta > Math.PI) yawDelta -= Math.PI * 2;
+        while (yawDelta < -Math.PI) yawDelta += Math.PI * 2;
+        var viewEase = 1 - Math.exp(-dt * 5.2);
+        yaw += yawDelta * viewEase;
+        pitch += (viewTargetPitch - pitch) * viewEase;
+        if (Math.abs(yawDelta) < 0.002 && Math.abs(viewTargetPitch - pitch) < 0.002) {
+          yaw = viewTargetYaw;
+          pitch = viewTargetPitch;
+          viewAnimating = false;
+        }
+      } else if (!prefersReduced) {
+        yaw += velYaw * dt;
+        pitch = clamp(pitch + velPitch * dt, PITCH_MIN, PITCH_MAX);
+        var decay = Math.exp(-dt * 3.4);
+        velYaw *= decay;
+        velPitch *= decay;
+        if (Math.abs(velYaw) < 0.002) velYaw = 0;
+        if (Math.abs(velPitch) < 0.002) velPitch = 0;
+      } else {
+        velYaw = 0;
+        velPitch = 0;
+      }
+    }
+
+    // a very quiet idle sway before the first touch, then the user's angle wins
+    var idleYaw = (!interacted && !prefersReduced) ? Math.sin(now * 0.00038) * 0.052 : 0;
+    var bob = prefersReduced ? 0 : Math.sin(now * 0.0009) * 0.022;
+
+    pivot.rotation.y = yaw + idleYaw;
+    pivot.rotation.x = pitch;
+    pivot.position.y = bob;
+
+    renderer.render(scene, camera);
+  }
+
+  canvas.addEventListener("webglcontextlost", function (e) {
+    e.preventDefault();
+    fallBack();
+  }, false);
+
+  if (prefersReduced) {
+    // keep the first frame still and do not run inertia
+    yaw = -0.26;
+    pitch = 0.045;
+  }
+
+  window.requestAnimationFrame(frame);
+})();
