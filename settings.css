@@ -1198,7 +1198,6 @@ body.settings-keyboard :is(#modulePage,#modulePage *,#modulePage *::after,.modul
 .app-update-progress output { color: #aeb5bf; font-size: 13px; min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
 .app-update-dialog .account-primary:disabled { opacity: .55; cursor: default; }
 .app-update-disclaimer { margin: 16px 0 0; color: #aeb5bf; font-size: 12px; line-height: 1.7; }
-.app-update-toast { position: fixed; z-index: 10010; bottom: 90px; left: 50%; transform: translateX(-50%); padding: 14px 22px; max-width: calc(100vw - 64px); background: #1a1d22; border: 1px solid #ffffff20; border-radius: 12px; color: #edf0f3; box-shadow: 0 12px 40px #0006; font: 400 14px/1.5 var(--font); }
 @media(prefers-reduced-motion:reduce){.app-update-progress progress::-webkit-progress-value{transition:none}}
 
 .account-reset-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
@@ -1398,3 +1397,94 @@ body[data-debug-devices="single"] .device-panel { display: none; }
 #routingCards .channel-card:not(.is-muted) .channel-card__gain:focus-visible { color:var(--channel-level); outline-color:var(--channel-level); }
 
 .debug-style-scenes { margin:0 0 10px; }
+
+.app-update-dialog { width:min(720px,calc(100vw - 32px)); padding:0; overflow:hidden; }
+.software-update-layout { display:grid; grid-template-columns:minmax(0,1fr) 220px; min-height:350px; }
+.software-update-copy { display:flex; flex-direction:column; padding:34px 0 26px 32px; min-width:0; }
+.software-update-copy h2 { margin:0; font:650 21px/1.4 var(--font); }
+.software-update-copy h2 span { white-space:nowrap; }
+.software-update-version { margin:8px 0 22px; color:#aeb5bf; font-size:12px; }
+.software-update-notes h3 { font-size:13px; margin:0 0 8px; }
+.software-update-notes ul { margin:0; padding-left:17px; color:#b9c3ce; font-size:13px; line-height:1.9; }
+.software-update-footer { margin-top:auto; padding-top:22px; min-height:105px; }
+.software-update-footer .account-primary { width:auto; min-width:112px; margin:12px 0 0; }
+.software-update-hint { font-size:11px; color:#aeb5bf; margin:9px 0 0; min-height:16px; }
+.software-update-art { position:relative; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse,#65bda32b,transparent 70%); }
+.software-update-art svg { position:relative; width:112px; height:112px; padding:15px; border-radius:28px; stroke:#c3f2dc; fill:none; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; background:linear-gradient(145deg,#6ea98e80,#2c4e4a80); box-shadow:inset 0 1px #ffffff32,0 22px 45px #0004; transform:rotate(-9deg); }
+.software-update-art span { position:absolute; width:180px; height:180px; border:1px solid #a7dcca24; border-radius:50%; transform:rotateX(55deg) rotate(-25deg); }
+@media(max-width:600px){.software-update-layout{grid-template-columns:minmax(0,1fr) 100px}.software-update-copy{padding:28px 0 24px 22px}.software-update-art svg{width:72px;height:72px;border-radius:20px}.software-update-copy h2{font-size:18px}.software-update-art span{width:100px;height:100px}}
+
+.software-update-required-info { margin:0 0 14px; color:#b9c3ce; font-size:12px; line-height:1.8; }
+.software-update-steps { display:flex; gap:12px; margin-bottom:18px; color:#c4d6ca; font-size:12px; }
+.app-update-dialog.app-update-required { width:min(780px,calc(100vw - 32px)); padding:0; max-height:calc(100dvh - 40px); overflow:auto; }
+.app-update-required .software-update-copy { padding-bottom:26px; }
+
+/* One software update layout across menu and mandatory update states. */
+.app-update-dialog,
+.app-update-dialog.app-update-required {
+  --update-accent:var(--settings-accent);
+  width:min(744px,calc(100vw - 40px));
+  height:480px;
+  max-height:calc(100dvh - 40px);
+  padding:0;
+  overflow:auto;
+}
+.app-update-dialog .software-update-layout {
+  grid-template-columns:minmax(0,1fr) 228px;
+  min-height:100%;
+}
+.app-update-dialog .software-update-copy {
+  padding:38px 12px 28px 36px;
+}
+.app-update-dialog .software-update-copy h2 {
+  font-size:23px;
+  line-height:1.45;
+  letter-spacing:-.025em;
+}
+.app-update-dialog .software-update-version { margin:10px 0 24px; }
+.app-update-dialog .software-update-required-info {
+  margin:0 0 20px;
+  padding-left:14px;
+  border-left:2px solid var(--update-accent);
+  font-size:12px;
+  line-height:1.9;
+}
+.app-update-dialog .software-update-steps {
+  gap:14px; margin:0 0 24px; color:#c0c7d0;
+}
+.app-update-dialog .software-update-notes h3 {
+  margin-bottom:10px; color:#edf0f3; font-size:13px;
+}
+.app-update-dialog .software-update-notes ul { line-height:2; }
+.app-update-dialog .software-update-footer { padding-top:24px; }
+.app-update-dialog .software-update-hint { line-height:1.7; }
+.app-update-dialog .software-update-art { align-self:stretch; }
+.app-update-dialog.app-update-required { --update-accent:#ee8585; }
+.app-update-required .software-update-copy h2 { color:#f1b3b3; }
+.app-update-required .software-update-required-info strong { color:#f1a1a1; }
+.app-update-required .software-update-art {
+  background:radial-gradient(ellipse,#c44e5729,transparent 70%);
+}
+.app-update-required .software-update-art svg {
+  stroke:#ffd1d1;
+  background:linear-gradient(145deg,#a9697180,#502b3480);
+}
+.app-update-required .software-update-art span { border-color:#e9a3a32b; }
+.app-update-required .account-primary {
+  background:#e99898; color:#271619;
+}
+.app-update-required .app-update-progress progress::-webkit-progress-value { background:#e99898; }
+.app-update-required .app-update-progress progress::-moz-progress-bar { background:#e99898; }
+@media(max-width:600px) {
+  .app-update-dialog .software-update-layout { grid-template-columns:minmax(0,1fr) 94px; }
+  .app-update-dialog .software-update-copy { padding:30px 0 24px 24px; }
+  .app-update-dialog .software-update-copy h2 { font-size:19px; }
+}
+.app-update-dialog,
+.app-update-dialog.app-update-required {
+  box-sizing:border-box;
+  min-height:0;
+  max-width:calc(100vw - 40px);
+}
+.app-update-dialog .software-update-layout { height:100%; min-height:0; }
+.app-update-dialog .software-update-copy { min-height:0; overflow:auto; }

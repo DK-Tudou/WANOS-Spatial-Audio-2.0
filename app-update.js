@@ -9,26 +9,89 @@ var dialog=document.createElement('dialog');
 dialog.className='account-dialog app-update-dialog';
 dialog.setAttribute('aria-label','软件更新');
 document.body.appendChild(dialog);
-var descriptions={idle:'尚未检查更新',checking:'正在检查最新版本…',available:'发现新版本',downloading:'正在下载更新…',ready:'更新已下载完成',installing:'正在安装，即将重新进入首页…',latest:'当前已是最新版本'};
-function renderRequired(){
-dialog.classList.add('app-update-required');
-var ready=state==='ready',installing=state==='installing',done=ready||installing;
-var text=state==='verifying'?'正在校验已下载的安装包…':state==='preparing'?'正在准备下载…':state==='downloading'?'正在下载 v'+latest+'…':ready?'安装包已下载完成 v'+latest:'正在启动系统安装程序，WANOS 即将退出…';
-dialog.innerHTML='<div class="required-heading"><span class="required-shield" aria-hidden="true">!</span><div><h2>重要更新 <small>强制</small></h2><p>v'+current+' <span>→</span> <b>v'+latest+'</b></p></div></div><p class="required-intro">为保障设备安全与稳定，本次更新为<strong>强制更新</strong>。下载完成后点击「立即安装」将启动系统安装程序，WANOS 将退出并在安装完成后自动重启。</p><div class="required-steps"><span class="'+(done?'is-done':state==='downloading'?'is-current':'')+'"><i>'+(done?'✓':'↓')+'</i>下载更新</span><hr><span class="'+(done?'is-current':'')+'"><i>◇</i>安装更新（系统）</span></div><div class="app-update-status" role="status" aria-live="polite"><strong>'+text+'</strong>'+
-(state==='downloading'?'<div class="app-update-progress"><progress aria-label="更新下载进度" max="100" value="'+percent+'"></progress><output>'+percent+'%</output></div><p>请保持网络连接，请勿关闭软件。</p>':'')+
-(ready?'<p>点击「立即安装」将启动系统安装程序，WANOS 将退出。</p>':'')+'</div><section class="required-notes"><h3>更新内容</h3><ul><li>全新空间音效引擎，低延迟模式全面重构</li><li>新增多设备云端配置同步</li><li>修复图形均衡器拖动偶发卡顿</li><li>底层安全加固（本次为强制更新）</li></ul></section><button type="button" class="account-primary" data-update-action '+(!ready?'disabled':'')+'>'+(ready?'立即安装':installing?'正在启动安装程序…':'下载完成后可安装')+'</button><p class="required-footnote">'+(preloaded?'已开启自动检查更新，安装包已提前下载完成。':'未提前下载更新，需在软件内先完成下载。')+'</p>';
+var descriptions={idle:'软件更新',checking:'正在检查最新版本…',available:'发现新版本',preparing:'正在准备下载…',verifying:'正在校验已下载的安装包…',downloading:'正在下载更新…',ready:'更新已下载完成',launching:'正在启动系统安装程序',installing:'正在安装更新',restarting:'安装完成',latest:'当前已是最新版本'};
+// A stack of tilted sound rings, shared by both update views.
+var orbitShell='<svg class="release-orbit" aria-hidden="true" viewBox="-170 -170 340 340" fill="none" stroke="currentColor">'+
+  Array.from({length:96},function(_,i){
+    var angle=i*360/96, phase=angle*Math.PI/180;
+    var radius=114+8*Math.sin(3*phase);
+    return '<ellipse transform="rotate('+angle+')" cx="'+radius+'" cy="0" rx="'+(20+9*Math.cos(3*phase))+'" ry="49" stroke-opacity="'+(.47+.32*Math.sin(phase*2))+'"/>';
+  }).join('');
+function releaseGraphic(){
+  var refresh='M-31 -9 A33 33 0 0 1 27 -19 L33 -10 M33 -29 V-10 H14 M31 9 A33 33 0 0 1 -27 19 L-33 10 M-33 29 V10 H-14';
+  var icons={
+    verifying:'M0 -38 Q15 -27 30 -26 V-4 Q30 21 0 38 Q-30 21 -30 -4 V-26 Q-15 -27 0 -38 M-13 0 L-4 9 14 -10',
+    available:'M0 32 V-30 M-24 -6 L0 -30 24 -6',
+    downloading:'M0 -34 V14 M-20 -6 L0 14 20 -6 M-30 18 V31 H30 V18',
+    ready:'M0 -37 L33 -19 V19 L0 37 -33 19 V-19 Z M-33 -19 L0 0 33 -19 M0 0 V37 M-16 -28 L17 -10 V3',
+    installing:'M0 18 V-33 M-19 -14 L0 -33 19 -14 M-29 17 V31 H29 V17',
+    restarting:'M-30 0 L-9 21 31 -22',
+    latest:'M-30 0 L-9 21 31 -22'
+  };
+  return orbitShell+
+    '<circle r="71" stroke-opacity=".16" stroke-width="3"/>'+
+    (hasProgress()?'<circle class="release-meter" r="71" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-percent)+'" stroke-width="4" stroke-linecap="round" transform="rotate(-90)"/>':'')+
+    '<path class="release-symbol" d="'+(icons[state]||refresh)+'" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function hasProgress(){return state==='downloading'||state==='installing'}
+function progressBar(){
+  if(!hasProgress())return '';
+  var label=state==='downloading'?'更新下载进度':'更新安装进度';
+  return `<div class="app-update-progress"><progress aria-label="${label}" max="100" value="${percent}"></progress><output>${percent}%</output></div>`;
+}
+function paintProgress(){
+  dialog.querySelector('progress').value=percent;
+  dialog.querySelector('output').textContent=percent+'%';
+  dialog.querySelector('.release-meter').setAttribute('stroke-dashoffset',100-percent);
 }
 function render(){
-if(required){renderRequired();return}
-dialog.classList.remove('app-update-required');
-var busy=['checking','downloading','installing'].includes(state);
-dialog.innerHTML=(required?'':'<button class="account-close" type="button" aria-label="关闭更新窗口">×</button>')+'<div class="app-update-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>'+(required?'需要更新':'软件更新')+'</h2><span>当前版本 v'+current+'</span></div></div>'+
-'<div class="app-update-status" role="status" aria-live="polite"><strong>'+descriptions[state]+(state==='available'?' v'+latest:'')+'</strong>'+
-(state==='available'?'<ul><li>新增多设备同步配置</li><li>优化空间音效低延迟模式</li><li>修复均衡器拖动偶发卡顿</li></ul>':'')+
-(state==='downloading'?'<div class="app-update-progress"><progress aria-label="更新下载进度" max="100" value="'+percent+'"></progress><output>'+percent+'%</output></div>':'')+
-(state==='ready'?'<p>点击安装后将完成更新，并重新进入首页。你的本地设置会保留。</p>':'')+'</div>'+
-'<button type="button" class="account-primary" data-update-action '+(busy?'disabled':'')+'>'+({idle:'检查更新',checking:'检查中…',available:'下载更新',downloading:'下载中…',ready:'立即安装并重新进入',installing:'安装中…',latest:'再次检查'})[state]+'</button>'+
-'';
+var installing=['launching','installing','restarting'].includes(state);
+var busy=installing||['checking','preparing','verifying','downloading'].includes(state);
+var installLabel={launching:'正在启动…',installing:'安装中…',restarting:'正在重启…'}[state];
+var restartHint=state==='restarting'?'WANOS 正在自动重启…':'安装完成后，WANOS 将自动重启。';
+var version=(state==='idle'||state==='checking'||state==='latest'||state==='complete')?current:latest;
+dialog.classList.toggle('app-update-required', required);
+dialog.dataset.updateState=state;
+var notes='<section class="software-update-notes"><h3>版本更新说明</h3><ul><li>全新空间音效引擎，低延迟模式全面重构</li><li>新增多设备云端配置同步</li><li>修复图形均衡器拖动偶发卡顿</li>'+(required?'<li>底层安全加固（本次为强制更新）</li>':'')+'</ul></section>';
+if(required){
+  var downloading=state==='downloading';
+  var ready=state==='ready';
+  var inProgress=downloading||(ready&&!preloaded)||installing;
+  var message=downloading?'正在下载更新':descriptions[state];
+  var intro=`<header><h2>重要更新 <small>强制</small></h2><span>当前版本 v${current}　→　<strong>v${latest}</strong></span></header>
+      <p class="software-update-required-info">为保障设备安全与稳定，本次更新为<strong>强制更新</strong>。${preloaded?'':'下载完成后'}<span>点击「立即安装」</span>将启动系统安装程序，WANOS 将退出并在安装完成后自动重启。</p>
+      ${notes}
+      <p class="software-update-hint">安装完成后，WANOS 将自动重启！</p>`;
+  dialog.innerHTML=`
+    <section class="software-update-layout required-page">
+      <div class="software-update-copy ${inProgress?'release-focused':''}">
+      ${inProgress?`<header><span>WANOS　v${current}　→　<strong>v${latest}</strong></span></header>`:intro}
+      ${inProgress?`<div class="required-status" role="status">
+        ${ready?'':'<strong>'+message+'</strong>'}
+        ${downloading?'<small>请保持网络连接，请勿关闭软件。</small>':''}
+        ${ready&&!preloaded?'<small>点击「立即安装」将启动系统安装程序。</small>':''}
+        ${state==='installing'?'<small>请勿关闭电源。</small>':''}
+      </div>`:''}
+      <footer>
+        ${progressBar()}
+        <button type="button" class="account-primary" data-update-action ${busy?'disabled':''}>${state==='available'?'下载更新':ready?'立即安装':installing?installLabel:'下载完成后可安装'}</button>
+        ${inProgress?'':`<p>${preloaded?'已开启自动检查更新，安装包已提前下载完成。':'未提前下载更新，需在软件内先完成下载。'}</p>`}
+      </footer>
+      </div>
+      ${releaseGraphic()}
+    </section>`;
+  return;
+}
+dialog.innerHTML=('<button class="account-close" type="button" aria-label="关闭更新窗口">×</button>')+
+'<div class="software-update-layout"><section class="software-update-copy"><div class="release-summary"><h2>'+descriptions[state]+'</h2>'+
+'<p class="software-update-version">当前版本 v'+current+(version!==current?'　→　<strong>v'+version+'</strong>':'')+'</p>'+
+notes+
+'</div><div class="software-update-footer" role="status" aria-live="polite">'+
+progressBar()+
+'<button type="button" class="account-primary" data-update-action '+(busy?'disabled':'')+'>'+
+({idle:'检查更新',checking:'检查中…',available:'下载更新',preparing:'准备中…',verifying:'校验中…',downloading:'下载中…',ready:'立即安装',launching:installLabel,installing:installLabel,restarting:installLabel,latest:'再次检查',complete:'完成'})[state]+'</button>'+
+'<p class="software-update-hint">'+(installing||['downloading','ready'].includes(state)?restartHint:'')+'</p></div></section>'+
+releaseGraphic()+'</div>';
 }
 function transition(next){state=next;render()}
 function check(){transition('checking');timer=setTimeout(function(){timer=null;transition(current===latest?'latest':'available')},850)}
@@ -40,25 +103,37 @@ if(!event.target.closest('[data-update-action]'))return;
 if(state==='idle'||state==='latest')check();
 else if(state==='available'){
 percent=0;transition('downloading');
-timer=setInterval(function(){percent=Math.min(100,percent+5);if(percent===100){clearInterval(timer);timer=null;transition('ready')}else{dialog.querySelector('progress').value=percent;dialog.querySelector('output').textContent=percent+'%'}},100);
+timer=setInterval(function(){percent=Math.min(100,percent+(required?4:5));if(percent===100){clearInterval(timer);timer=null;transition('ready')}else{paintProgress()}},required?120:100);
 }else if(state==='ready'){
-transition('installing');timer=setTimeout(function(){
-try{localStorage.setItem('wanos.demo-version',latest);sessionStorage.setItem('wanos.update-complete','1')}catch(e){}
-location.reload();
-},1400);
+transition('launching');
+timer=setTimeout(function(){
+  percent=0;
+  transition('installing');
+  // Demo installer, independent of the download meter.
+  timer=setInterval(function(){
+    percent=Math.min(100,percent+2);
+    paintProgress();
+    if(percent<100)return;
+    clearInterval(timer);
+    timer=setTimeout(restartAfterInstall,350);
+  },100);
+},900);
 }
 });
+function restartAfterInstall(){
+transition('restarting');
+timer=setTimeout(function(){
+try{localStorage.setItem('wanos.demo-version',latest)}catch(e){}
+location.reload();
+},1100);
+}
 dialog.addEventListener('cancel',function(event){if(required)event.preventDefault()});
-window.addEventListener('wanos-debug-required-update',function(event){
+window.addEventListener('wanos-debug-update',function(event){
 if(timer){clearTimeout(timer);clearInterval(timer);timer=null}
 document.querySelectorAll('dialog[open]').forEach(function(d){if(d!==dialog)d.close()});
 document.getElementById('utilityMenu').hidden=true;
-required=true;preloaded=event.detail.state==='ready';current='2.6.1';percent=0;state=preloaded?'verifying':'preparing';
+required=event.detail.state!=='optional';preloaded=event.detail.state==='ready';current='2.6.1';percent=0;state=preloaded?'ready':'available';
 render();if(!dialog.open)dialog.showModal();
-timer=setTimeout(function(){
-if(preloaded){timer=null;transition('ready');return}
-transition('downloading');timer=setInterval(function(){percent=Math.min(100,percent+4);if(percent===100){clearInterval(timer);timer=null;transition('ready')}else{dialog.querySelector('progress').value=percent;dialog.querySelector('output').textContent=percent+'%'}},120);
-},1000);
 });
 var networkAvailable=false,networkTimer=null;
 var offline=document.createElement('dialog');
@@ -101,8 +176,4 @@ document.getElementById('utilityMenu').hidden=true;returnFocus.setAttribute('ari
 required=false;render();dialog.showModal();
 },true);
 dialog.addEventListener('close',function(){if(returnFocus)returnFocus.focus()});
-try{if(sessionStorage.getItem('wanos.update-complete')){
-sessionStorage.removeItem('wanos.update-complete');
-var toast=document.createElement('div');toast.className='app-update-toast';toast.setAttribute('role','status');toast.textContent='更新完成 · v'+current+'，欢迎回来';document.body.appendChild(toast);setTimeout(function(){toast.remove()},6500);
-}}catch(e){}
 })();

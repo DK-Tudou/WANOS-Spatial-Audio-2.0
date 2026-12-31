@@ -643,7 +643,7 @@ body[data-debug-style="2"] .debug-panel .debug-style-scenes button[aria-pressed=
   transform:translateX(0);
 }
 .quick-route-path__rail i::after {
-  content:""; position:absolute; left:0; top:50%; transform:translateY(-50%);
+  content:""; position:absolute; left:0; top:calc(50% - 181px); right:18px;
   width:6px; height:6px; border-radius:50%; background:var(--settings-accent);
   box-shadow:0 0 8px color-mix(in srgb,var(--settings-accent) 60%,transparent);
 }
@@ -931,10 +931,187 @@ body[data-debug-style="2"] .debug-panel .debug-style-scenes button[aria-pressed=
 .quick-device-cycle__dots .is-current {
   width:4px; height:4px; background:var(--settings-accent);
 }
-@media (hover:hover) and (pointer:fine) {
-  .quick-device-cycle [data-device-step] { opacity:0; transition:opacity 150ms ease-out; }
-  .quick-card--device-cycle:is(:hover,:focus-within) [data-device-step]:not(:disabled) { opacity:1; }
+.quick-device-cycle [data-device-step] { opacity:0; pointer-events:none; transition:opacity 150ms ease-out; }
+.quick-card--device-cycle:is(.is-pointer-over,.is-touch-active,:focus-within) [data-device-step]:not(:disabled) {
+  opacity:1; pointer-events:auto;
 }
 @media (prefers-reduced-motion:reduce) {
   .quick-device-cycle [data-device-step] { transition:none; }
+}
+
+
+.widget-gallery-item__add {
+  position:absolute; top:6px; right:6px; z-index:2;
+}
+
+
+@media (hover:hover) and (pointer:fine) {
+  .widget-gallery-item__add { opacity:0; transition:opacity 150ms ease; }
+  .widget-gallery-item:hover .widget-gallery-item__add,
+  .widget-gallery-item:focus-within .widget-gallery-item__add { opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .widget-gallery-item__add { transition:none; }
+}
+
+.account-dialog.app-update-dialog:not(.app-offline-dialog),
+.account-dialog.app-update-dialog.app-update-required {
+  width:min(744px,calc(100vw - 40px));
+}
+
+.app-update-dialog:not(.app-update-required):is([data-update-state="launching"],[data-update-state="restarting"],[data-update-state="downloading"],[data-update-state="ready"],[data-update-state="installing"]) :is(.software-update-required-info,.software-update-steps,.software-update-notes) { display:none; }
+.app-update-dialog .required-page .software-update-copy {
+  padding:32px 8px 28px 36px;
+  gap:16px;
+}
+.required-page header,.required-page footer {
+  display:flex; align-items:center; gap:14px;
+}
+.required-page header {justify-content:space-between; flex-wrap:wrap}
+.required-page header h2 {margin:0}
+.required-page header small {
+  vertical-align:middle; font-size:12px; color:#ffadad;
+  background:#ff78781c; padding:4px 9px; border-radius:6px;
+}
+.required-page header span {color:#abb3bd; font-size:13px}
+.required-page header strong {color:#ffaaaa}
+.app-update-dialog .required-page .software-update-required-info {
+  margin:0; font-size:13px; line-height:1.8; border:0; padding:0;
+}
+.required-page .software-update-notes li::marker {color:#ed9999}
+.required-status {
+  background:#ffffff09; border-radius:12px; padding:12px 16px;
+  display:grid; align-content:center; min-height:88px; box-sizing:border-box; font-size:15px;
+}
+.required-status small,.required-page footer p {color:#adb5bf; font-size:12px; margin:6px 0 0}
+.app-update-required .required-status .app-update-progress {margin:4px 0 0}
+.required-page footer .account-primary {margin:0; width:auto; min-width:150px; height:42px; flex:none}
+.required-page footer .account-primary:disabled {background:#ffffff10; color:#adb5bf; opacity:1}
+.required-page footer p {margin:0; line-height:1.65}
+@media(max-width:760px){
+  .app-update-dialog .required-page {grid-template-columns:minmax(0,1fr)}
+  .required-page .software-update-art {display:none}
+  .app-update-dialog .required-page .software-update-copy {padding:24px}
+  .required-page footer {flex-wrap:wrap}
+}
+.app-update-required .required-page footer .account-primary {border:0; box-shadow:none}
+
+/* Release artwork sits behind the copy, leaving the action area full width. */
+.app-update-dialog .software-update-layout {
+  position:relative; isolation:isolate; display:block; overflow:hidden;
+  background:radial-gradient(ellipse at 86% 23%,color-mix(in srgb,var(--update-accent) 13%,transparent),transparent 41%),#141619;
+}
+.app-update-dialog .account-close {z-index:2}
+.release-orbit {
+  position:absolute; z-index:-1; pointer-events:none;
+  width:332px; top:2px; right:-8px; color:var(--update-accent);
+  filter:drop-shadow(0 0 9px color-mix(in srgb,currentColor 40%,transparent));
+}
+.app-update-dialog .software-update-layout .software-update-copy {
+  padding:28px 34px; height:100%; box-sizing:border-box;
+}
+.app-update-dialog .software-update-copy h2 {font-size:27px; color:#f6f6f7; margin:0}
+.required-page header {align-items:flex-start; flex-direction:column; gap:4px}
+.required-page header small {margin-left:6px}
+.app-update-dialog .required-page .software-update-required-info {max-width:420px; color:#bec1c7}
+.app-update-dialog .required-page .software-update-copy {gap:13px}
+.app-update-dialog .software-update-notes h3 {margin:4px 0 6px}
+.app-update-dialog .software-update-notes ul {line-height:1.85}
+.required-status {background:none; padding:0; min-height:72px; align-content:center}
+.required-status strong {font-size:17px}
+.required-page footer {flex-direction:row-reverse; justify-content:space-between}
+.required-page footer p {color:#a5a9b1}
+.required-page footer .account-primary {border-radius:10px; transition:transform 150ms ease-out}
+.required-page footer .account-primary:enabled:active {transform:scale(.97)}
+.app-update-dialog:not(.app-update-required) .release-orbit {top:calc(50% - 181px); right:18px}
+
+@media(max-width:760px){
+  .release-orbit {display:none}
+  .app-update-dialog .software-update-layout .software-update-copy {padding:24px}
+}
+.app-update-dialog .required-page .software-update-required-info {text-wrap:balance}
+.release-orbit {right:6px;width:274px;top:40px}
+.account-dialog.app-update-dialog:not(.app-offline-dialog){padding:0}
+.required-page .software-update-required-info span {white-space:nowrap}
+.release-symbol {stroke:color-mix(in srgb,currentColor 64%,white);transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference) {
+  .release-meter {transition:stroke-dashoffset 100ms linear}
+  .release-symbol {animation:release-in 220ms ease-out}
+  .app-update-dialog:is([data-update-state="checking"],[data-update-state="preparing"]) .release-symbol {animation:release-turn 1.2s linear infinite}
+  .app-update-dialog[data-update-state="installing"] .release-symbol {animation:release-lift 700ms ease-in-out infinite alternate}
+  @keyframes release-turn {to{transform:rotate(360deg)}}
+  @keyframes release-in {from{opacity:0;transform:scale(.78)}}
+  @keyframes release-lift {to{transform:translateY(-8px)}}
+}
+.app-update-dialog .required-page .release-focused {
+  display:grid; grid-template-rows:1fr auto 1fr auto; gap:16px;
+}
+.release-focused header {align-self:end}
+.release-focused .required-status {max-width:380px; min-height:100px; align-content:start}
+.release-focused .required-status strong {font-size:29px; line-height:1.4; color:#f6f6f7}
+.release-focused .required-status small {font-size:14px; margin-top:12px}
+.release-focused footer {grid-row:4; border-top:1px solid #ffffff17; padding-top:22px}
+.release-focused footer p {font-size:14px; color:#ced2da}
+.release-focused + .release-orbit {top:calc(50% - 181px);right:18px}
+@media(max-height:510px){.release-focused + .release-orbit {display:none}}
+
+.required-page .software-update-copy:not(.release-focused) footer {margin-top:auto; padding-top:22px; border-top:1px solid #ffffff17}
+
+.app-update-dialog .release-focused footer p,
+.app-update-dialog .software-update-hint:not(:empty) {
+  --update-accent:#ee8585;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 12px;
+  border-radius:9px;
+  color:color-mix(in srgb,var(--update-accent) 68%,white);
+  background:color-mix(in srgb,var(--update-accent) 11%,transparent);
+  font-size:14px;
+  font-weight:600;
+  line-height:1.5;
+}
+.app-update-dialog .release-focused footer p::before,
+.app-update-dialog .software-update-hint:not(:empty)::before {
+  content:"";
+  flex:0 0 18px;
+  height:18px;
+  background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10a8.2 8.2 0 1 0 0 5M20 4v6h-6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.required-page .software-update-hint {align-self:flex-start; margin:10px 0 0}
+
+/* The progress track replaces the action divider. */
+.app-update-dialog:is([data-update-state="downloading"],[data-update-state="installing"]) :is(footer,.software-update-footer) {
+  position:relative;
+  border-top:0;
+  padding-top:23px;
+}
+.app-update-dialog .software-update-layout .software-update-copy .app-update-progress {
+  position:absolute; inset:-1px 0 auto; margin:0;
+}
+.app-update-progress progress {height:3px}
+.app-update-progress output {position:absolute; right:0; bottom:10px; color:var(--update-accent)}
+.app-update-dialog .required-page .software-update-hint::before {
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6m0 3v.1'/%3E%3C/svg%3E");
+}
+.app-update-dialog[data-update-state="ready"] .release-focused .required-status {min-height:0}
+.app-update-dialog[data-update-state="ready"] .required-page .release-focused {padding-top:58px}
+
+.app-update-dialog .release-summary {
+  margin-block:auto; padding-right:280px;
+}
+.release-summary .software-update-version strong {color:var(--update-accent)}
+.release-summary .software-update-notes ul {line-height:2.2}
+.app-update-dialog .release-summary + .software-update-footer {
+  display:flex; flex-direction:row-reverse; align-items:center; justify-content:space-between;
+  margin:24px 0 0; padding-top:22px; min-height:0; gap:10px;
+  box-shadow:0 -1px #ffffff17;
+}
+.release-summary + .software-update-footer .account-primary {margin:0; min-width:150px; height:44px}
+.release-summary + .software-update-footer .software-update-hint {margin:0}
+.release-summary + .software-update-footer .software-update-hint:empty {display:none}
+@media(max-width:760px){
+  .app-update-dialog .release-summary {padding-right:0}
+  .release-summary + .software-update-footer {flex-wrap:wrap}
 }

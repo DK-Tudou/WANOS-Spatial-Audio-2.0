@@ -101,8 +101,8 @@ control.disabled=false;
 });
 panel.querySelectorAll('[data-debug-devices]').forEach(function(button){button.addEventListener('click',function(){deviceScene(button.dataset.debugDevices)})});
 try{if(sessionStorage.getItem('wanos.debug-devices')==='single')deviceScene('single')}catch(e){}
-panel.insertAdjacentHTML('beforeend','<details><summary>启动与更新</summary><div class="debug-scenarios"><button type="button" data-debug-update="ready">强制更新 · 无需下载</button><button type="button" data-debug-update="available">强制更新 · 需下载</button></div></details>');
-panel.querySelectorAll('[data-debug-update]').forEach(function(button){button.addEventListener('click',function(){setOpen(false);window.dispatchEvent(new CustomEvent('wanos-debug-required-update',{detail:{state:button.dataset.debugUpdate}}))})});
+panel.insertAdjacentHTML('beforeend','<details><summary>启动与更新</summary><div class="debug-scenarios"><button type="button" data-debug-update="optional" style="grid-column:1/-1">发现新版本 · 非强制更新</button><button type="button" data-debug-update="ready">强制更新 · 无需下载</button><button type="button" data-debug-update="available">强制更新 · 需下载</button></div></details>');
+panel.querySelectorAll('[data-debug-update]').forEach(function(button){button.addEventListener('click',function(){setOpen(false);window.dispatchEvent(new CustomEvent('wanos-debug-update',{detail:{state:button.dataset.debugUpdate}}))})});
 
 panel.insertAdjacentHTML('beforeend','<details><summary>网络</summary><div class="debug-device-scenes" role="group" aria-label="网络场景"><button type="button" data-debug-network="offline" aria-pressed="false">无网络</button><button type="button" data-debug-network="online" aria-pressed="true">有网络</button></div></details>');
 panel.querySelectorAll('[data-debug-network]').forEach(function(button){button.addEventListener('click',function(){
