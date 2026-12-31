@@ -987,13 +987,10 @@
     var theme = event.detail && event.detail.theme;
     if (theme === "amber") theme = "red";
     if (["green", "cyan", "purple", "red"].indexOf(theme) === -1) return;
+    var resetBackground = event.detail.resetBackground;
+    if (theme === activeTheme && !resetBackground) return;
     activeTheme = theme;
-    var remembered = "";
-    try {
-      remembered = localStorage.getItem("wanos-space-" + theme) || "";
-      if (!remembered && theme === "red") remembered = localStorage.getItem("wanos-space-amber") || "";
-    } catch (err) { /* storage can be unavailable */ }
-    activateMode(["field", "array", "echo", "flow"].indexOf(remembered) !== -1 ? remembered : currentId, true);
+    activateMode("flow", true);
   });
 
   buttons.forEach(function (btn) {

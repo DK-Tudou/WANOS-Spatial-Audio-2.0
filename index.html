@@ -8,29 +8,29 @@
   <title>WANOS · 空间音频</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=theme-4">
-  <link rel="stylesheet" href="settings.css?v=52">
+  <link rel="stylesheet" href="settings.css?v=53">
   <link rel="stylesheet" href="ui-refinement.css?v=21">
-  <link rel="stylesheet" href="console-design.css?v=30">
+  <link rel="stylesheet" href="console-design.css?v=80">
   <link rel="stylesheet" href="visual-system.css?v=24">
   <script src="assets/vendor/three.min.js" defer></script>
   <script src="assets/vendor/GLTFLoader.js" defer></script>
-  <script src="scene.js?v=13" defer></script>
+  <script src="scene.js?v=15" defer></script>
   <script src="hero.js?v=48" defer></script>
   <script src="mode.js?v=34" defer></script>
-  <script src="channels.js?v=45" defer></script>
+  <script src="channels.js?v=51" defer></script>
   <script src="eq-plot.js?v=3" defer></script>
   <script src="game-presets.js?v=58" defer></script>
   <script src="presets.js?v=8" defer></script>
-  <script src="menus.js?v=5" defer></script>
+  <script src="menus.js?v=6" defer></script>
   <script src="form-feedback.js?v=1" defer></script>
   <script src="account.js?v=13" defer></script>
-  <script src="debug-panel.js?v=12" defer></script>
+  <script src="debug-panel.js?v=19" defer></script>
   <script src="app-update.js?v=7" defer></script>
-  <script src="modules.js?v=38" defer></script>
+  <script src="modules.js?v=39" defer></script>
   <script src="lighting.js?v=2" defer></script>
-  <script src="console-design.js?v=12" defer></script>
+  <script src="console-design.js?v=44" defer></script>
 </head>
-<body data-space="field" data-mode="embedded" data-workspace-open="false" data-module="audio" data-module-open="false">
+<body data-theme="green" data-space="flow" data-mode="embedded" data-workspace-open="false" data-module="audio" data-module-open="false">
   <a class="skip-link" href="#main">跳到主要内容</a>
 
   <!-- Icon library -->
@@ -334,6 +334,186 @@
         <button class="dock-btn host-entry" type="button" data-module-target="lighting" aria-expanded="false"><svg aria-hidden="true"><use href="#i-palette"/></svg><span>灯光</span></button>
         <button class="dock-btn host-entry" type="button" data-module-target="updates" aria-expanded="false"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span>更新</span></button>
       </nav>
+
+      <nav class="quick-settings" aria-label="快捷设置">
+        <section class="quick-card quick-card--volume" aria-label="音量">
+          <div class="quick-volume-row">
+            <button class="quick-control-icon embedded-entry" type="button" data-module-target="audio" aria-label="打开音频设置" title="打开音频设置"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+            <button class="quick-control-icon host-entry" type="button" data-module-target="host-audio" aria-label="打开音频设置" title="打开音频设置"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button>
+            <input type="range" min="0" max="100" data-quick-volume="master" aria-label="主音量"><output></output>
+          </div>
+          <label class="quick-volume-row">
+            <span class="quick-control-icon"><svg aria-hidden="true"><use href="#i-mic"/></svg></span>
+            <input type="range" min="0" max="100" data-quick-volume="mic" aria-label="麦克风音量"><output></output>
+          </label>
+        </section>
+        <section class="quick-card quick-card--light" aria-label="灯光">
+          <div class="quick-light-row">
+            <button class="quick-light-details" type="button" data-module-target="lighting" aria-label="打开灯光设置" title="打开灯光设置"><i></i><span data-quick-light-status></span></button>
+            <button type="button" role="switch" aria-label="设备灯光" aria-checked="false" data-quick-light><span></span></button>
+          </div>
+        </section>
+        <section class="quick-card quick-card--preset embedded-entry" aria-label="预设">
+          <button class="quick-preset-details quick-preset-change" type="button" aria-haspopup="dialog" aria-expanded="false" title="切换预设"><span><img alt="" width="24" height="24"><span></span></span></button>
+        </section>
+        <section class="quick-card quick-card--devices" aria-label="多设备">
+          <div class="quick-device-list"></div>
+        </section>
+        <section class="quick-card quick-card--mic" aria-label="麦克风处理" data-widget-key="mic">
+          <button class="quick-mic-toggle" type="button" role="switch" aria-checked="false" data-quick-mic="noise"><span class="quick-mic-label"><svg aria-hidden="true"><use href="#i-noise"/></svg><span>AI 降噪</span></span><span class="setting-switch" aria-hidden="true"></span></button>
+          <button class="quick-mic-toggle" type="button" role="switch" aria-checked="false" data-quick-mic="monitor"><span class="quick-mic-label"><svg aria-hidden="true"><use href="#i-headphones"/></svg><span>监听</span></span><span class="setting-switch" aria-hidden="true"></span></button>
+        </section>
+        <section class="quick-card quick-card--brightness" aria-label="灯光亮度" data-widget-key="brightness">
+          <label class="quick-volume-row">
+            <span class="quick-control-icon"><svg aria-hidden="true"><use href="#i-palette"/></svg></span>
+            <input type="range" min="0" max="100" aria-label="灯光亮度" data-quick-volume="brightness"><output></output>
+          </label>
+        </section>
+        <section class="quick-card quick-card--voice" aria-label="变声器" data-widget-key="voice">
+          <button class="quick-preset-details quick-voice-change" type="button" aria-haspopup="dialog" aria-expanded="false" title="切换音色"><span class="quick-voice-icon"></span><span data-quick-voice-name></span><span class="quick-voice-wave" aria-hidden="true"></span></button>
+        </section>
+        <section class="quick-card quick-card--channel host-entry" aria-label="通道音量" data-widget-key="channel-volume">
+          <div class="quick-light-row"><span data-quick-channel-name></span><button class="quick-control-icon" type="button" data-quick-channel-mute aria-pressed="false"><svg aria-hidden="true"><use href="#i-speaker"/></svg></button></div>
+          <label class="quick-volume-row quick-channel-volume"><input type="range" min="0" max="100" aria-label="通道音量" data-quick-channel-gain><output></output></label>
+        </section>
+        <section class="quick-card quick-card--color" aria-label="灯光颜色" data-widget-key="color">
+          <div class="quick-color-options" role="group" aria-label="常用灯光颜色"></div>
+        </section>
+        <section class="quick-card quick-card--device-cycle" aria-label="单设备切换" data-widget-key="device-cycle">
+          <div class="quick-device-cycle">
+            <button type="button" data-device-step="-1" aria-label="上一个设备">‹</button>
+            <button type="button" data-device-summary></button>
+            <button type="button" data-device-step="1" aria-label="下一个设备">›</button>
+          </div>
+          <div class="quick-device-cycle__dots" role="img" aria-label=""></div>
+        </section>
+        <section class="quick-card quick-card--devices quick-card--favorites" aria-label="常用设备" data-widget-key="device-favorites">
+          <div class="quick-device-list quick-device-favorites"></div>
+        </section>
+        <section class="quick-card quick-card--lighting-combo" aria-label="灯光组合" data-widget-key="lighting-combo" data-widget-rgb>
+          <div class="quick-light-row">
+            <button class="quick-light-details" type="button" data-module-target="lighting" aria-label="打开灯光设置"><i></i><span data-quick-light-status></span></button>
+            <div class="quick-color-options" role="group" aria-label="常用灯光颜色"></div>
+            <button type="button" role="switch" aria-label="设备灯光" aria-checked="false" data-quick-light><span></span></button>
+          </div>
+          <label class="quick-volume-row quick-combo-brightness">
+            <span class="quick-control-icon"><svg aria-hidden="true"><use href="#i-palette"/></svg></span>
+            <input type="range" min="0" max="100" aria-label="灯光亮度" data-quick-volume="brightness"><output></output>
+          </label>
+          <div class="quick-effect-options quick-combo-effects" role="group" aria-label="灯效">
+            <button type="button" data-quick-effect="steady">常亮</button><button type="button" data-quick-effect="breath">呼吸</button>
+          </div>
+        </section>
+        <section class="quick-card quick-card--lighting-effects" aria-label="灯效与亮度" data-widget-key="lighting-effects" data-widget-rgb>
+          <div class="quick-effect-options" role="group" aria-label="灯效">
+            <button type="button" data-quick-effect="steady">常亮</button><button type="button" data-quick-effect="breath">呼吸</button>
+          </div>
+          <label class="quick-volume-row">
+            <span class="quick-control-icon"><svg aria-hidden="true"><use href="#i-palette"/></svg></span>
+            <input type="range" min="0" max="100" aria-label="灯光亮度" data-quick-volume="brightness"><output></output>
+          </label>
+        </section>
+        <section class="quick-card quick-channel-strip host-entry" data-widget-key="strip-master" data-strip-channel="master" aria-label="主控通道" style="--strip-accent:#77c993">
+          <div class="quick-channel-strip__dial">
+            <svg viewBox="0 0 64 64" aria-hidden="true"></svg>
+            <output></output>
+            <input type="range" min="0" max="100" aria-label="主控通道音量">
+          </div>
+          <div class="quick-channel-strip__controls">
+            <b>主控</b>
+            <div class="quick-channel-strip__meter" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section class="quick-card quick-channel-strip host-entry" data-widget-key="strip-game" data-strip-channel="game" aria-label="游戏通道" style="--strip-accent:#7c9dd9">
+          <div class="quick-channel-strip__dial">
+            <svg viewBox="0 0 64 64" aria-hidden="true"></svg>
+            <output></output>
+            <input type="range" min="0" max="100" aria-label="游戏通道音量">
+          </div>
+          <div class="quick-channel-strip__controls">
+            <b>游戏</b>
+            <span class="quick-channel-strip__select"><select data-channel-field="preset" aria-label="游戏预设"></select></span>
+            <span class="quick-channel-strip__select"><select data-channel-field="device" aria-label="游戏输出设备"></select></span>
+            <div class="quick-channel-strip__meter" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section class="quick-card quick-channel-strip host-entry" data-widget-key="strip-cinema" data-strip-channel="cinema" aria-label="影视通道" style="--strip-accent:#af8ccc">
+          <div class="quick-channel-strip__dial">
+            <svg viewBox="0 0 64 64" aria-hidden="true"></svg>
+            <output></output>
+            <input type="range" min="0" max="100" aria-label="影视通道音量">
+          </div>
+          <div class="quick-channel-strip__controls">
+            <b>影视</b>
+            <span class="quick-channel-strip__select"><select data-channel-field="preset" aria-label="影视预设"></select></span>
+            <span class="quick-channel-strip__select"><select data-channel-field="device" aria-label="影视输出设备"></select></span>
+            <div class="quick-channel-strip__meter" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section class="quick-card quick-channel-strip host-entry" data-widget-key="strip-music" data-strip-channel="music" aria-label="音乐通道" style="--strip-accent:#76b3a9">
+          <div class="quick-channel-strip__dial">
+            <svg viewBox="0 0 64 64" aria-hidden="true"></svg>
+            <output></output>
+            <input type="range" min="0" max="100" aria-label="音乐通道音量">
+          </div>
+          <div class="quick-channel-strip__controls">
+            <b>音乐</b>
+            <span class="quick-channel-strip__select"><select data-channel-field="preset" aria-label="音乐预设"></select></span>
+            <span class="quick-channel-strip__select"><select data-channel-field="device" aria-label="音乐输出设备"></select></span>
+            <div class="quick-channel-strip__meter" aria-hidden="true"></div>
+          </div>
+        </section>
+        <section class="quick-card quick-card--route" aria-label="渲染路径" data-widget-key="route">
+          <div class="quick-route-path" role="group" aria-label="渲染路径">
+            <button type="button" data-quick-route="embedded" aria-pressed="false"><svg aria-hidden="true"><use href="#i-headphones"/></svg><span>耳机端</span></button>
+            <span class="quick-route-path__rail" aria-hidden="true"><i></i></span>
+            <button type="button" data-quick-route="host" aria-pressed="false"><svg aria-hidden="true"><use href="#i-laptop"/></svg><span>主机端</span></button>
+          </div>
+        </section>
+        <section class="quick-card quick-card--updates" aria-label="固件概览" data-widget-key="updates">
+          <button class="quick-update-versions" type="button" data-module-target="updates" aria-label="打开更新设置">
+            <span class="quick-update-row"><svg aria-hidden="true"><use href="#i-headphones"/></svg><span>耳机固件</span><strong data-quick-firmware="headset"></strong></span>
+            <span class="quick-update-row"><svg aria-hidden="true"><use href="#i-usb"/></svg><span>接收器固件</span><strong data-quick-firmware="receiver"></strong></span>
+          </button>
+        </section>
+        <section class="quick-card quick-card--updates" aria-label="耳机固件" data-widget-key="update-headset">
+          <button class="quick-update-versions" type="button" data-module-target="updates" aria-label="查看耳机固件">
+            <span class="quick-update-row"><svg aria-hidden="true"><use href="#i-headphones"/></svg><span>耳机固件</span><strong data-quick-firmware="headset"></strong></span>
+            <span class="quick-update-secondary" data-quick-firmware-device></span>
+          </button>
+        </section>
+        <section class="quick-card quick-card--updates" aria-label="接收器固件" data-widget-key="update-receiver">
+          <button class="quick-update-versions" type="button" data-module-target="updates" aria-label="查看接收器固件">
+            <span class="quick-update-row"><svg aria-hidden="true"><use href="#i-usb"/></svg><span>接收器固件</span><strong data-quick-firmware="receiver"></strong></span>
+          </button>
+        </section>
+        <section class="quick-card quick-card--updates" aria-label="恢复出厂设置" data-widget-key="update-maintenance">
+          <button class="quick-update-versions" type="button" data-module-target="updates" aria-label="查看恢复出厂设置">
+            <span class="quick-update-row"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span>恢复出厂设置</span></span>
+            <span class="quick-update-secondary">恢复音频和灯光默认值</span>
+          </button>
+        </section>
+        <button class="quick-widget-empty" type="button" hidden>编辑小组件…</button>
+      </nav>
+
+      <section class="widget-editor" aria-labelledby="widgetEditorTitle" hidden>
+        <header>
+          <h2 id="widgetEditorTitle">编辑小组件</h2>
+          <button type="button" data-widget-done>完成</button>
+        </header>
+        <div class="widget-editor__body">
+          <nav class="widget-editor__categories" aria-label="组件分类"></nav>
+          <div class="widget-editor__gallery" aria-label="可用小组件"></div>
+        </div>
+      </section>
+      <div class="widget-context quick-preset-picker" popover role="dialog" aria-label="切换预设"></div>
+      <div class="widget-context widget-card-options" popover role="dialog" aria-label="编辑此小组件"></div>
+      <div class="widget-context widget-actions" popover aria-label="小组件操作">
+        <button type="button" data-widget-config hidden>编辑此小组件…</button>
+        <button type="button" data-widget-details hidden>打开详细设置</button>
+        <button type="button" data-widget-edit>编辑小组件…</button>
+        <button type="button" data-widget-remove>移除此小组件</button>
+      </div>
 
       <section class="module-page" id="modulePage" role="dialog" aria-label="设备设置" aria-hidden="true" inert>
         <header class="settings-page-head">

@@ -1396,3 +1396,5 @@ body[data-debug-devices="single"] .device-panel { display: none; }
 
 #routingCards .channel-card.is-tuning:not(.is-muted) .channel-card__drag,
 #routingCards .channel-card:not(.is-muted) .channel-card__gain:focus-visible { color:var(--channel-level); outline-color:var(--channel-level); }
+
+.debug-style-scenes { margin:0 0 10px; }

@@ -16,7 +16,7 @@
   var current = body.getAttribute("data-module") || "audio";
   var isOpen = false;
   var opener = null;
-  var homeRegions = document.querySelectorAll(".skip-link, .topbar, #main > .device-panel, #main > .hero, #main > .mode-home, #main > .dock");
+  var homeRegions = document.querySelectorAll(".skip-link, .topbar, #main > .device-panel, #main > .hero, #main > .mode-home, #main > .dock, #main > .quick-settings");
 
   // Keep keyboard input on the settings surface, including its portalled menus.
   function syncDialogFocus() {

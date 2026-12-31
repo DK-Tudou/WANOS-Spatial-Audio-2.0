@@ -224,6 +224,15 @@
   var presetStorageKey = "wanos.channel-presets.v1";
   var deviceStorageKey = "wanos.channel-devices.v2";
   var outputDevices = [];
+  var defaultInput = { deviceId: "default", label: "默认麦克风", kind: "audioinput" };
+  var previewInputs = [
+    { deviceId: "mock-input-built-in", label: "内置麦克风", kind: "audioinput" },
+    { deviceId: "mock-input-usb", label: "USB 麦克风", kind: "audioinput" },
+    { deviceId: "mock-input-headset", label: "耳麦麦克风", kind: "audioinput" }
+  ];
+  var inputDevices = [defaultInput].concat(previewInputs);
+  function deviceType(channel) { return channel.id === "mic" ? "输入设备" : "输出设备"; }
+  function devicesFor(channel) { return channel.id === "mic" ? inputDevices : outputDevices; }
   var mockOutputDevices = [
     { deviceId: "mock-output-realtek-speakers", label: "扬声器 (Realtek(R) Audio)" },
     { deviceId: "mock-output-realtek-headphones", label: "耳机 (Realtek(R) Audio)" },
@@ -237,7 +246,7 @@
       channels.forEach(function (channel) {
         if (channel.master) return;
         var savedDevice = savedDevices[channel.id];
-        if (savedDevice && typeof savedDevice.deviceId === "string" && typeof savedDevice.label === "string") channel.currentDevice = savedDevice;
+        if (savedDevice && typeof savedDevice.deviceId === "string" && typeof savedDevice.label === "string") channel.currentDevice = channel.id === "mic" && savedDevice.kind !== "audioinput" ? defaultInput : savedDevice;
       });
     }
   } catch (error) {}
@@ -249,6 +258,7 @@
   }
 
   function deviceIcon(device) {
+    if (device && device.kind === "audioinput") return "i-mic";
     return device && /headphone|headset|耳机|耳麦/i.test(device.label) ? "i-headphones" : "i-speaker";
   }
 
@@ -261,13 +271,13 @@
   function selectDevice(channelId, device) {
     var channel = channels.find(function (item) { return item.id === channelId; });
     if (!channel || channel.master || !device || !device.deviceId) return;
-    channel.currentDevice = { deviceId: device.deviceId, label: device.label };
+    channel.currentDevice = { deviceId: device.deviceId, label: device.label, kind: device.kind };
     var card = holder.querySelector('[data-channel="' + channelId + '"]');
     var nameEl = card && card.querySelector(".channel-device__name");
     var button = card && card.querySelector(".channel-device__current");
     if (nameEl) nameEl.textContent = device.label;
     if (button) {
-      button.setAttribute("aria-label", channel.label + "输出设备：" + device.label + "，打开设备列表");
+      button.setAttribute("aria-label", channel.label + deviceType(channel) + "：" + device.label + "，打开设备列表");
       var icon = button.querySelector("use");
       if (icon) icon.setAttribute("href", "#" + deviceIcon(device));
     }
@@ -282,10 +292,10 @@
       var nameEl = card && card.querySelector(".channel-device__name");
       if (!button || !nameEl || channel.master) return;
       var current = channel.currentDevice;
-      nameEl.textContent = current ? current.label : (deviceReadState === "loading" ? "正在读取设备…" : "未发现输出设备");
-      button.setAttribute("aria-label", channel.label + "输出设备：" + nameEl.textContent + "，打开设备列表");
+      nameEl.textContent = current ? current.label : (deviceReadState === "loading" ? "正在读取设备…" : "未发现" + deviceType(channel));
+      button.setAttribute("aria-label", channel.label + deviceType(channel) + "：" + nameEl.textContent + "，打开设备列表");
       var icon = button.querySelector("use");
-      if (icon) icon.setAttribute("href", "#" + (current ? deviceIcon(current) : "i-speaker"));
+      if (icon) icon.setAttribute("href", "#" + (current ? deviceIcon(current) : channel.id === "mic" ? "i-mic" : "i-speaker"));
     });
   }
 
@@ -295,7 +305,7 @@
       outputDevices = mockOutputDevices.slice();
       deviceReadState = "ready";
       channels.forEach(function (channel) {
-        if (!channel.master && !channel.currentDevice) channel.currentDevice = outputDevices[0];
+        if (!channel.master && !channel.currentDevice) channel.currentDevice = devicesFor(channel)[0];
       });
       saveDevices();
       updateDeviceButtons();
@@ -309,19 +319,31 @@
         if (!label) label = device.deviceId === "default" ? "默认输出设备" : "音频输出设备 " + (index + 1);
         return { deviceId: device.deviceId, label: label };
       });
+      inputDevices = devices.filter(function (device) {
+        return device.kind === "audioinput" && device.deviceId;
+      }).map(function (device, index) {
+        return {
+          deviceId: device.deviceId, kind: "audioinput",
+          label: (device.label || "").trim() || (device.deviceId === "default" ? "默认麦克风" : "麦克风 " + (index + 1))
+        };
+      });
+      if (!inputDevices.some(function (device) { return device.deviceId !== "default"; })) {
+        inputDevices = [defaultInput].concat(previewInputs);
+      }
       if (!outputDevices.length) outputDevices = mockOutputDevices.slice();
       deviceReadState = outputDevices.length ? "ready" : "empty";
       var assignedDefault = false;
       channels.forEach(function (channel) {
         if (channel.master) return;
         if (!channel.currentDevice && outputDevices.length) {
-          channel.currentDevice = outputDevices[0];
+          channel.currentDevice = devicesFor(channel)[0];
           assignedDefault = true;
           return;
         }
         if (!channel.currentDevice) return;
-        var refreshed = outputDevices.find(function (device) { return device.deviceId === channel.currentDevice.deviceId; });
+        var refreshed = devicesFor(channel).find(function (device) { return device.deviceId === channel.currentDevice.deviceId; });
         if (refreshed) channel.currentDevice = refreshed;
+        else if (channel.id === "mic") { channel.currentDevice = inputDevices[0]; assignedDefault = true; }
       });
       if (assignedDefault) saveDevices();
       updateDeviceButtons();
@@ -329,6 +351,8 @@
     }).catch(function () {
       outputDevices = mockOutputDevices.slice();
       deviceReadState = "error";
+      var mic = channels.find(function (channel) { return channel.id === "mic"; });
+      if (!mic.currentDevice) mic.currentDevice = defaultInput;
       updateDeviceButtons();
       return outputDevices;
     });
@@ -444,8 +468,8 @@
     var selected = channel.currentDevice;
     var label = selected ? selected.label : "正在读取设备…";
     return '<div class="channel-device">' +
-      '<button class="channel-device__current" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="' + channel.label + '输出设备：' + escapeMarkup(label) + '，打开设备列表">' +
-        '<svg aria-hidden="true"><use href="#' + (selected ? deviceIcon(selected) : "i-speaker") + '"/></svg><span class="channel-device__name">' + escapeMarkup(label) + '</span><svg class="channel-device__chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>' +
+      '<button class="channel-device__current" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="' + channel.label + deviceType(channel) + '：' + escapeMarkup(label) + '，打开设备列表">' +
+        '<svg aria-hidden="true"><use href="#' + (selected ? deviceIcon(selected) : channel.id === "mic" ? "i-mic" : "i-speaker") + '"/></svg><span class="channel-device__name">' + escapeMarkup(label) + '</span><svg class="channel-device__chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>' +
       '</button>' +
     '</div>';
   }
@@ -750,7 +774,7 @@
     renderGainValue(gain, next);
 
     if (card.getAttribute("data-channel") !== "master" || next === previous) return;
-    holder.querySelectorAll('.channel-card:not([data-channel="master"]) .channel-card__gain').forEach(function (otherGain) {
+    holder.querySelectorAll('.channel-card:not([data-channel="master"], [data-channel="mic"]) .channel-card__gain').forEach(function (otherGain) {
       var current = parseInt(otherGain.getAttribute("aria-valuenow"), 10) || 0;
       var synced;
       if (next > previous) {
@@ -762,6 +786,27 @@
       renderGainValue(otherGain, synced);
     });
   }
+
+  holder.addEventListener("wanos-channel-widget", function (event) {
+    var detail = event.detail;
+    var channel = channels.find(function (item) { return item.id === detail.id; });
+    if (!channel || channel.master) return;
+    if (detail.field === "read") {
+      detail.presets = (channel.presets || []).map(function (name) { return { value:name, label:name }; });
+      detail.devices = devicesFor(channel).map(function (device) { return { value:device.deviceId, label:device.label }; });
+      detail.preset = channel.currentPreset;
+      detail.device = channel.currentDevice?.deviceId;
+    } else if (detail.field === "preset") {
+      selectPreset(channel.id, detail.value);
+    } else if (detail.field === "device") {
+      selectDevice(channel.id, devicesFor(channel).find(function (device) { return device.deviceId === detail.value; }));
+    }
+  });
+
+  holder.addEventListener("wanos-channel-gain", function (event) {
+    var gain = event.target.closest(".channel-card__gain");
+    if (gain && Number.isFinite(event.detail)) setGainValue(gain, event.detail);
+  });
 
   holder.addEventListener("pointerdown", function (event) {
     var dial = event.target.closest(".channel-card__gain");
@@ -863,17 +908,17 @@
       document.body.appendChild(devicePopup);
       var channelForDevice = channels.find(function (channel) { return channel.id === deviceCard.getAttribute("data-channel"); });
       var activeDeviceId = channelForDevice && channelForDevice.currentDevice ? channelForDevice.currentDevice.deviceId : "";
-      var deviceOptionsMarkup = outputDevices.map(function (device) {
+      var deviceOptionsMarkup = devicesFor(channelForDevice).map(function (device) {
         var selected = activeDeviceId === device.deviceId;
         return '<button class="preset-popover__option" type="button" role="option" data-device-id="' + escapeMarkup(device.deviceId) + '" aria-selected="' + selected + '"><span class="preset-popover__mark"><svg aria-hidden="true"><use href="#' + deviceIcon(device) + '"/></svg></span><span>' + escapeMarkup(device.label) + '</span></button>';
       }).join("");
       if (!deviceOptionsMarkup) {
-        var unavailableText = deviceReadState === "loading" ? "正在读取系统设备…" : (deviceReadState === "unsupported" ? "当前浏览器不支持读取输出设备" : "未发现可用的音频输出设备");
+        var unavailableText = deviceReadState === "loading" ? "正在读取系统设备…" : (deviceReadState === "unsupported" ? "当前浏览器不支持读取输出设备" : "未发现可用的音频" + deviceType(channelForDevice));
         deviceOptionsMarkup = '<div class="device-popover__empty">' + unavailableText + '</div>';
       }
       var mediaDevices = navigator.mediaDevices;
-      var systemPickerMarkup = mediaDevices && typeof mediaDevices.selectAudioOutput === "function" ? '<button class="preset-popover__browse" type="button" data-device-system-picker>从系统选择设备</button>' : '';
-      devicePopup.innerHTML = '<div class="preset-popover__heading">电脑上的音频输出设备</div>' + deviceOptionsMarkup + systemPickerMarkup;
+      var systemPickerMarkup = channelForDevice.id !== "mic" && mediaDevices && typeof mediaDevices.selectAudioOutput === "function" ? '<button class="preset-popover__browse" type="button" data-device-system-picker>从系统选择设备</button>' : '';
+      devicePopup.innerHTML = '<div class="preset-popover__heading">电脑上的音频' + deviceType(channelForDevice) + '</div>' + deviceOptionsMarkup + systemPickerMarkup;
       var deviceRect = deviceButton.getBoundingClientRect();
       var devicePopupLeft = Math.max(12, Math.min(window.innerWidth - Math.max(deviceRect.width, 176) - 12, deviceRect.left));
       devicePopup.style.left = devicePopupLeft + "px";
@@ -884,7 +929,7 @@
       deviceButton.setAttribute("aria-expanded", "true");
       devicePopup.querySelectorAll("[data-device-id]").forEach(function (option) {
         option.addEventListener("click", function () {
-          var device = outputDevices.find(function (item) { return item.deviceId === option.getAttribute("data-device-id"); });
+          var device = devicesFor(channelForDevice).find(function (item) { return item.deviceId === option.getAttribute("data-device-id"); });
           if (device) selectDevice(deviceCard.getAttribute("data-channel"), device);
           deviceButton.setAttribute("aria-expanded", "false");
           dismissPopup(devicePopup);
@@ -963,7 +1008,7 @@
 
     updateMute(card, on);
     if (card.getAttribute("data-channel") === "master") {
-      holder.querySelectorAll('.channel-card:not([data-channel="master"])').forEach(function (otherCard) {
+      holder.querySelectorAll('.channel-card:not([data-channel="master"], [data-channel="mic"])').forEach(function (otherCard) {
         updateMute(otherCard, on);
       });
     }

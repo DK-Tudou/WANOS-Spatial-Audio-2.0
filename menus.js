@@ -34,7 +34,7 @@
     });
   });
   var themeChoices = Array.prototype.slice.call(document.querySelectorAll('.theme-choice'));
-  function syncTheme(theme) {
+  function syncTheme(theme, resetBackground) {
     if (allowedThemes.indexOf(theme) === -1) return;
     document.body.setAttribute('data-theme', theme);
     themeChoices.forEach(function (choice) {
@@ -43,10 +43,10 @@
       choice.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     try { localStorage.setItem('wanos-theme', theme); } catch (err) { /* storage can be unavailable */ }
-    window.dispatchEvent(new CustomEvent('wanos-theme-change', { detail: { theme: theme } }));
+    window.dispatchEvent(new CustomEvent('wanos-theme-change', { detail: { theme: theme, resetBackground: Boolean(resetBackground) } }));
   }
   themeChoices.forEach(function (choice) {
-    choice.addEventListener('click', function () { syncTheme(choice.getAttribute('data-theme')); });
+    choice.addEventListener('click', function () { syncTheme(choice.getAttribute('data-theme'), true); });
   });
   syncTheme(document.body.getAttribute('data-theme') || 'green');
 
